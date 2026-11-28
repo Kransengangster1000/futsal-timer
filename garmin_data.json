@@ -1,0 +1,1233 @@
+{
+  "updated_at": "2026-11-29 00:47",
+  "sessions": [
+    {
+      "activity_id": 25224748732,
+      "Datum": "28 Nov (Lör)",
+      "Start": "2026-11-28 12:52",
+      "Typ": "Löpband 30m",
+      "Distans_km": 4.93,
+      "Tid": "30:02",
+      "Takt_klocka": "06:05",
+      "Kcal_klocka": 366,
+      "Medelpuls": 160,
+      "Maxpuls": 178,
+      "Namn": "Löpband",
+      "Aerob_TE": 4.2,
+      "Anaerob_TE": 0.0,
+      "Traning_Load": 133,
+      "Medelkadens": 159,
+      "Maxkadens": 169,
+      "Steglangd_cm": "",
+      "Maxfart_kmh": 11.6,
+      "Body_Battery_diff": "",
+      "Vatskeforlust_ml": 455,
+      "Pulszoner": {
+        "Z1": 71,
+        "Z2": 271,
+        "Z3": 697,
+        "Z4": 704,
+        "Z5": 0
+      },
+      "Splits": [
+        {
+          "Varv": 1,
+          "Distans_km": 1.0,
+          "Tid": "06:27",
+          "Takt": "06:27",
+          "Medelpuls": 139,
+          "Maxpuls": 152
+        },
+        {
+          "Varv": 2,
+          "Distans_km": 1.0,
+          "Tid": "06:03",
+          "Takt": "06:03",
+          "Medelpuls": 157,
+          "Maxpuls": 161
+        },
+        {
+          "Varv": 3,
+          "Distans_km": 1.0,
+          "Tid": "06:25",
+          "Takt": "06:25",
+          "Medelpuls": 163,
+          "Maxpuls": 166
+        },
+        {
+          "Varv": 4,
+          "Distans_km": 1.0,
+          "Tid": "06:20",
+          "Takt": "06:20",
+          "Medelpuls": 169,
+          "Maxpuls": 172
+        },
+        {
+          "Varv": 5,
+          "Distans_km": 0.76,
+          "Tid": "04:48",
+          "Takt": "06:20",
+          "Medelpuls": 174,
+          "Maxpuls": 178
+        }
+      ]
+    },
+    {
+      "activity_id": 25196372981,
+      "Datum": "25 Nov (Ons)",
+      "Start": "2026-11-25 16:27",
+      "Typ": "Löpband 30m",
+      "Distans_km": 4.78,
+      "Tid": "30:05",
+      "Takt_klocka": "06:18",
+      "Kcal_klocka": 365,
+      "Medelpuls": 159,
+      "Maxpuls": 179,
+      "Namn": "Löpband",
+      "Aerob_TE": 4.2,
+      "Anaerob_TE": 0.0,
+      "Traning_Load": 136,
+      "Medelkadens": 158,
+      "Maxkadens": 165,
+      "Steglangd_cm": "",
+      "Maxfart_kmh": 10.7,
+      "Body_Battery_diff": "",
+      "Vatskeforlust_ml": 495,
+      "Pulszoner": {
+        "Z1": 47,
+        "Z2": 353,
+        "Z3": 714,
+        "Z4": 625,
+        "Z5": 7
+      },
+      "Splits": [
+        {
+          "Varv": 1,
+          "Distans_km": 1.0,
+          "Tid": "06:28",
+          "Takt": "06:28",
+          "Medelpuls": 138,
+          "Maxpuls": 151
+        },
+        {
+          "Varv": 2,
+          "Distans_km": 1.0,
+          "Tid": "05:56",
+          "Takt": "05:56",
+          "Medelpuls": 155,
+          "Maxpuls": 161
+        },
+        {
+          "Varv": 3,
+          "Distans_km": 1.0,
+          "Tid": "05:54",
+          "Takt": "05:54",
+          "Medelpuls": 162,
+          "Maxpuls": 166
+        },
+        {
+          "Varv": 4,
+          "Distans_km": 1.0,
+          "Tid": "05:53",
+          "Takt": "05:53",
+          "Medelpuls": 167,
+          "Maxpuls": 172
+        },
+        {
+          "Varv": 5,
+          "Distans_km": 1.0,
+          "Tid": "05:51",
+          "Takt": "05:51",
+          "Medelpuls": 174,
+          "Maxpuls": 179
+        },
+        {
+          "Varv": 6,
+          "Distans_km": 0.01,
+          "Tid": "00:03",
+          "Takt": "04:23",
+          "Medelpuls": 179,
+          "Maxpuls": 179
+        }
+      ]
+    },
+    {
+      "activity_id": 25173821960,
+      "Datum": "23 Nov (Mån)",
+      "Start": "2026-11-23 16:12",
+      "Typ": "Löpband 17m",
+      "Distans_km": 2.77,
+      "Tid": "17:19",
+      "Takt_klocka": "06:15",
+      "Kcal_klocka": 211,
+      "Medelpuls": 160,
+      "Maxpuls": 176,
+      "Namn": "Löpband",
+      "Aerob_TE": 3.4,
+      "Anaerob_TE": 0.0,
+      "Traning_Load": 82,
+      "Medelkadens": 156,
+      "Maxkadens": 172,
+      "Steglangd_cm": "",
+      "Maxfart_kmh": 13.9,
+      "Body_Battery_diff": "",
+      "Vatskeforlust_ml": 231,
+      "Pulszoner": {
+        "Z1": 51,
+        "Z2": 135,
+        "Z3": 281,
+        "Z4": 540,
+        "Z5": 0
+      },
+      "Splits": [
+        {
+          "Varv": 1,
+          "Distans_km": 1.0,
+          "Tid": "06:14",
+          "Takt": "06:14",
+          "Medelpuls": 145,
+          "Maxpuls": 163
+        },
+        {
+          "Varv": 2,
+          "Distans_km": 1.0,
+          "Tid": "05:52",
+          "Takt": "05:52",
+          "Medelpuls": 167,
+          "Maxpuls": 172
+        },
+        {
+          "Varv": 3,
+          "Distans_km": 0.77,
+          "Tid": "05:12",
+          "Takt": "06:46",
+          "Medelpuls": 171,
+          "Maxpuls": 176
+        }
+      ]
+    },
+    {
+      "activity_id": 25132352676,
+      "Datum": "19 Nov (Tor)",
+      "Start": "2026-11-19 17:05",
+      "Typ": "Löpband",
+      "Distans_km": 3.36,
+      "Tid": "19:55",
+      "Takt_klocka": "05:56",
+      "Kcal_klocka": 250,
+      "Medelpuls": 165,
+      "Maxpuls": 181,
+      "Namn": "Löpband",
+      "Aerob_TE": 3.8,
+      "Anaerob_TE": 0.0,
+      "Traning_Load": 107,
+      "Medelkadens": 161,
+      "Maxkadens": 169,
+      "Steglangd_cm": "",
+      "Maxfart_kmh": 9.9,
+      "Body_Battery_diff": "",
+      "Vatskeforlust_ml": 331,
+      "Pulszoner": {
+        "Z1": 18,
+        "Z2": 114,
+        "Z3": 256,
+        "Z4": 661,
+        "Z5": 96
+      },
+      "Splits": [
+        {
+          "Varv": 1,
+          "Distans_km": 1.0,
+          "Tid": "06:35",
+          "Takt": "06:35",
+          "Medelpuls": 149,
+          "Maxpuls": 163
+        },
+        {
+          "Varv": 2,
+          "Distans_km": 1.0,
+          "Tid": "06:15",
+          "Takt": "06:15",
+          "Medelpuls": 168,
+          "Maxpuls": 172
+        },
+        {
+          "Varv": 3,
+          "Distans_km": 1.0,
+          "Tid": "06:20",
+          "Takt": "06:20",
+          "Medelpuls": 176,
+          "Maxpuls": 180
+        },
+        {
+          "Varv": 4,
+          "Distans_km": 0.12,
+          "Tid": "00:46",
+          "Takt": "06:33",
+          "Medelpuls": 180,
+          "Maxpuls": 181
+        }
+      ]
+    },
+    {
+      "activity_id": 25058316075,
+      "Datum": "12 Nov (Tor)",
+      "Start": "2026-11-12 16:57",
+      "Typ": "Löpband",
+      "Distans_km": 3.12,
+      "Tid": "20:00",
+      "Takt_klocka": "06:25",
+      "Kcal_klocka": 241,
+      "Medelpuls": 158,
+      "Maxpuls": 175,
+      "Namn": "Löpband",
+      "Aerob_TE": 3.4,
+      "Anaerob_TE": 0.0,
+      "Traning_Load": 91,
+      "Medelkadens": 161,
+      "Maxkadens": 174,
+      "Steglangd_cm": "",
+      "Maxfart_kmh": 12.7,
+      "Body_Battery_diff": "",
+      "Vatskeforlust_ml": 269,
+      "Pulszoner": {
+        "Z1": 30,
+        "Z2": 265,
+        "Z3": 516,
+        "Z4": 344,
+        "Z5": 0
+      },
+      "Splits": [
+        {
+          "Varv": 1,
+          "Distans_km": 1.0,
+          "Tid": "06:36",
+          "Takt": "06:36",
+          "Medelpuls": 143,
+          "Maxpuls": 155
+        },
+        {
+          "Varv": 2,
+          "Distans_km": 1.0,
+          "Tid": "06:18",
+          "Takt": "06:18",
+          "Medelpuls": 160,
+          "Maxpuls": 165
+        },
+        {
+          "Varv": 3,
+          "Distans_km": 1.0,
+          "Tid": "06:18",
+          "Takt": "06:18",
+          "Medelpuls": 169,
+          "Maxpuls": 175
+        },
+        {
+          "Varv": 4,
+          "Distans_km": 0.12,
+          "Tid": "00:48",
+          "Takt": "06:47",
+          "Medelpuls": 173,
+          "Maxpuls": 175
+        }
+      ]
+    },
+    {
+      "activity_id": 25031655373,
+      "Datum": "10 Nov (Tis)",
+      "Start": "2026-11-10 15:04",
+      "Typ": "Löpband",
+      "Distans_km": 3.14,
+      "Tid": "20:06",
+      "Takt_klocka": "06:24",
+      "Kcal_klocka": 244,
+      "Medelpuls": 159,
+      "Maxpuls": 169,
+      "Namn": "Löpband",
+      "Aerob_TE": 3.3,
+      "Anaerob_TE": 0.0,
+      "Traning_Load": 90,
+      "Medelkadens": 162,
+      "Maxkadens": 170,
+      "Steglangd_cm": "",
+      "Maxfart_kmh": 10.9,
+      "Body_Battery_diff": "",
+      "Vatskeforlust_ml": 287,
+      "Pulszoner": {
+        "Z1": 32,
+        "Z2": 178,
+        "Z3": 671,
+        "Z4": 300,
+        "Z5": 0
+      },
+      "Splits": [
+        {
+          "Varv": 1,
+          "Distans_km": 1.0,
+          "Tid": "06:40",
+          "Takt": "06:40",
+          "Medelpuls": 148,
+          "Maxpuls": 160
+        },
+        {
+          "Varv": 2,
+          "Distans_km": 1.0,
+          "Tid": "06:18",
+          "Takt": "06:18",
+          "Medelpuls": 162,
+          "Maxpuls": 167
+        },
+        {
+          "Varv": 3,
+          "Distans_km": 1.0,
+          "Tid": "06:36",
+          "Takt": "06:36",
+          "Medelpuls": 166,
+          "Maxpuls": 169
+        },
+        {
+          "Varv": 4,
+          "Distans_km": 0.07,
+          "Tid": "00:32",
+          "Takt": "07:49",
+          "Medelpuls": 169,
+          "Maxpuls": 169
+        }
+      ]
+    },
+    {
+      "activity_id": 25008726510,
+      "Datum": "8 Nov (Sön)",
+      "Start": "2026-11-08 13:33",
+      "Typ": "Löpband",
+      "Distans_km": 3.01,
+      "Tid": "20:11",
+      "Takt_klocka": "06:42",
+      "Kcal_klocka": 245,
+      "Medelpuls": 160,
+      "Maxpuls": 175,
+      "Namn": "Löpband",
+      "Aerob_TE": 3.4,
+      "Anaerob_TE": 0.0,
+      "Traning_Load": 93,
+      "Medelkadens": 150,
+      "Maxkadens": 233,
+      "Steglangd_cm": "",
+      "Maxfart_kmh": 14.3,
+      "Body_Battery_diff": "",
+      "Vatskeforlust_ml": 278,
+      "Pulszoner": {
+        "Z1": 76,
+        "Z2": 130,
+        "Z3": 358,
+        "Z4": 602,
+        "Z5": 0
+      },
+      "Splits": [
+        {
+          "Varv": 1,
+          "Distans_km": 1.0,
+          "Tid": "06:21",
+          "Takt": "06:21",
+          "Medelpuls": 143,
+          "Maxpuls": 163
+        },
+        {
+          "Varv": 2,
+          "Distans_km": 1.0,
+          "Tid": "06:28",
+          "Takt": "06:28",
+          "Medelpuls": 167,
+          "Maxpuls": 175
+        },
+        {
+          "Varv": 3,
+          "Distans_km": 1.0,
+          "Tid": "07:14",
+          "Takt": "07:14",
+          "Medelpuls": 168,
+          "Maxpuls": 175
+        },
+        {
+          "Varv": 4,
+          "Distans_km": 0.01,
+          "Tid": "00:09",
+          "Takt": "11:42",
+          "Medelpuls": 163,
+          "Maxpuls": 164
+        }
+      ]
+    },
+    {
+      "activity_id": 24977441578,
+      "Datum": "5 Nov (Tor)",
+      "Start": "2026-11-05 17:29",
+      "Typ": "Löpband",
+      "Distans_km": 3.01,
+      "Tid": "19:59",
+      "Takt_klocka": "06:39",
+      "Kcal_klocka": 246,
+      "Medelpuls": 161,
+      "Maxpuls": 177,
+      "Namn": "Löpband",
+      "Aerob_TE": 3.6,
+      "Anaerob_TE": 0.0,
+      "Traning_Load": 96,
+      "Medelkadens": 160,
+      "Maxkadens": 170,
+      "Steglangd_cm": "",
+      "Maxfart_kmh": 10.2,
+      "Body_Battery_diff": "",
+      "Vatskeforlust_ml": 272,
+      "Pulszoner": {
+        "Z1": 22,
+        "Z2": 217,
+        "Z3": 400,
+        "Z4": 531,
+        "Z5": 0
+      },
+      "Splits": [
+        {
+          "Varv": 1,
+          "Distans_km": 1.0,
+          "Tid": "06:26",
+          "Takt": "06:26",
+          "Medelpuls": 146,
+          "Maxpuls": 158
+        },
+        {
+          "Varv": 2,
+          "Distans_km": 1.0,
+          "Tid": "06:38",
+          "Takt": "06:38",
+          "Medelpuls": 164,
+          "Maxpuls": 169
+        },
+        {
+          "Varv": 3,
+          "Distans_km": 1.0,
+          "Tid": "06:34",
+          "Takt": "06:34",
+          "Medelpuls": 172,
+          "Maxpuls": 176
+        },
+        {
+          "Varv": 4,
+          "Distans_km": 0.01,
+          "Tid": "00:21",
+          "Takt": "66:09",
+          "Medelpuls": 175,
+          "Maxpuls": 177
+        }
+      ]
+    },
+    {
+      "activity_id": 24952255363,
+      "Datum": "3 Nov (Tis)",
+      "Start": "2026-11-03 15:16",
+      "Typ": "Löpband 30m",
+      "Distans_km": 4.4,
+      "Tid": "30:08",
+      "Takt_klocka": "06:51",
+      "Kcal_klocka": 367,
+      "Medelpuls": 160,
+      "Maxpuls": 175,
+      "Namn": "Löpband",
+      "Aerob_TE": 4.1,
+      "Anaerob_TE": 0.0,
+      "Traning_Load": 132,
+      "Medelkadens": 155,
+      "Maxkadens": 170,
+      "Steglangd_cm": "",
+      "Maxfart_kmh": 10.8,
+      "Body_Battery_diff": "",
+      "Vatskeforlust_ml": 498,
+      "Pulszoner": {
+        "Z1": 65,
+        "Z2": 397,
+        "Z3": 472,
+        "Z4": 832,
+        "Z5": 0
+      },
+      "Splits": [
+        {
+          "Varv": 1,
+          "Distans_km": 1.0,
+          "Tid": "06:46",
+          "Takt": "06:46",
+          "Medelpuls": 140,
+          "Maxpuls": 152
+        },
+        {
+          "Varv": 2,
+          "Distans_km": 1.0,
+          "Tid": "06:39",
+          "Takt": "06:39",
+          "Medelpuls": 157,
+          "Maxpuls": 164
+        },
+        {
+          "Varv": 3,
+          "Distans_km": 1.0,
+          "Tid": "07:05",
+          "Takt": "07:05",
+          "Medelpuls": 166,
+          "Maxpuls": 171
+        },
+        {
+          "Varv": 4,
+          "Distans_km": 1.0,
+          "Tid": "06:51",
+          "Takt": "06:51",
+          "Medelpuls": 170,
+          "Maxpuls": 173
+        },
+        {
+          "Varv": 5,
+          "Distans_km": 0.4,
+          "Tid": "02:47",
+          "Takt": "06:58",
+          "Medelpuls": 173,
+          "Maxpuls": 175
+        }
+      ]
+    },
+    {
+      "activity_id": 24894695215,
+      "Datum": "29 Okt (Tor)",
+      "Start": "2026-10-29 16:35",
+      "Typ": "Löpband",
+      "Distans_km": 3.05,
+      "Tid": "19:58",
+      "Takt_klocka": "06:33",
+      "Kcal_klocka": 231,
+      "Medelpuls": 153,
+      "Maxpuls": 170,
+      "Namn": "Löpband",
+      "Aerob_TE": 3.4,
+      "Anaerob_TE": 0.0,
+      "Traning_Load": 81,
+      "Medelkadens": 162,
+      "Maxkadens": 168,
+      "Steglangd_cm": "",
+      "Maxfart_kmh": 10.0,
+      "Body_Battery_diff": "",
+      "Vatskeforlust_ml": 303,
+      "Pulszoner": {
+        "Z1": 65,
+        "Z2": 278,
+        "Z3": 569,
+        "Z4": 216,
+        "Z5": 0
+      },
+      "Splits": [
+        {
+          "Varv": 1,
+          "Distans_km": 1.0,
+          "Tid": "06:30",
+          "Takt": "06:30",
+          "Medelpuls": 135,
+          "Maxpuls": 151
+        },
+        {
+          "Varv": 2,
+          "Distans_km": 1.0,
+          "Tid": "06:29",
+          "Takt": "06:29",
+          "Medelpuls": 157,
+          "Maxpuls": 161
+        },
+        {
+          "Varv": 3,
+          "Distans_km": 1.0,
+          "Tid": "06:40",
+          "Takt": "06:40",
+          "Medelpuls": 165,
+          "Maxpuls": 170
+        },
+        {
+          "Varv": 4,
+          "Distans_km": 0.05,
+          "Tid": "00:20",
+          "Takt": "06:27",
+          "Medelpuls": 169,
+          "Maxpuls": 170
+        }
+      ]
+    },
+    {
+      "activity_id": 24870699805,
+      "Datum": "27 Okt (Tis)",
+      "Start": "2026-10-27 16:33",
+      "Typ": "Löpband",
+      "Distans_km": 2.96,
+      "Tid": "20:31",
+      "Takt_klocka": "06:55",
+      "Kcal_klocka": 254,
+      "Medelpuls": 162,
+      "Maxpuls": 174,
+      "Namn": "Löpband",
+      "Aerob_TE": 3.6,
+      "Anaerob_TE": 0.0,
+      "Traning_Load": 97,
+      "Medelkadens": 156,
+      "Maxkadens": 167,
+      "Steglangd_cm": "",
+      "Maxfart_kmh": 10.2,
+      "Body_Battery_diff": "",
+      "Vatskeforlust_ml": 341,
+      "Pulszoner": {
+        "Z1": 54,
+        "Z2": 129,
+        "Z3": 421,
+        "Z4": 610,
+        "Z5": 0
+      },
+      "Splits": [
+        {
+          "Varv": 1,
+          "Distans_km": 1.0,
+          "Tid": "06:51",
+          "Takt": "06:51",
+          "Medelpuls": 149,
+          "Maxpuls": 162
+        },
+        {
+          "Varv": 2,
+          "Distans_km": 1.0,
+          "Tid": "06:41",
+          "Takt": "06:41",
+          "Medelpuls": 166,
+          "Maxpuls": 169
+        },
+        {
+          "Varv": 3,
+          "Distans_km": 0.96,
+          "Tid": "06:59",
+          "Takt": "07:14",
+          "Medelpuls": 171,
+          "Maxpuls": 174
+        }
+      ]
+    },
+    {
+      "activity_id": 24846064674,
+      "Datum": "25 Okt (Sön)",
+      "Start": "2026-10-25 12:40",
+      "Typ": "Löpband",
+      "Distans_km": 2.97,
+      "Tid": "20:03",
+      "Takt_klocka": "06:44",
+      "Kcal_klocka": 248,
+      "Medelpuls": 162,
+      "Maxpuls": 176,
+      "Namn": "Löpband",
+      "Aerob_TE": 3.6,
+      "Anaerob_TE": 0.0,
+      "Traning_Load": 98,
+      "Medelkadens": 157,
+      "Maxkadens": 168,
+      "Steglangd_cm": "",
+      "Maxfart_kmh": 10.3,
+      "Body_Battery_diff": "",
+      "Vatskeforlust_ml": 309,
+      "Pulszoner": {
+        "Z1": 64,
+        "Z2": 209,
+        "Z3": 279,
+        "Z4": 632,
+        "Z5": 0
+      },
+      "Splits": [
+        {
+          "Varv": 1,
+          "Distans_km": 1.0,
+          "Tid": "06:39",
+          "Takt": "06:39",
+          "Medelpuls": 146,
+          "Maxpuls": 161
+        },
+        {
+          "Varv": 2,
+          "Distans_km": 1.0,
+          "Tid": "06:34",
+          "Takt": "06:34",
+          "Medelpuls": 165,
+          "Maxpuls": 170
+        },
+        {
+          "Varv": 3,
+          "Distans_km": 0.97,
+          "Tid": "06:51",
+          "Takt": "07:01",
+          "Medelpuls": 173,
+          "Maxpuls": 176
+        }
+      ]
+    },
+    {
+      "activity_id": 24791364745,
+      "Datum": "20 Okt (Tis)",
+      "Start": "2026-10-20 16:04",
+      "Typ": "Löpband",
+      "Distans_km": 3.01,
+      "Tid": "20:35",
+      "Takt_klocka": "06:51",
+      "Kcal_klocka": 252,
+      "Medelpuls": 159,
+      "Maxpuls": 178,
+      "Namn": "Löpband",
+      "Aerob_TE": 3.6,
+      "Anaerob_TE": 0.0,
+      "Traning_Load": 94,
+      "Medelkadens": 153,
+      "Maxkadens": 167,
+      "Steglangd_cm": "",
+      "Maxfart_kmh": 10.4,
+      "Body_Battery_diff": "",
+      "Vatskeforlust_ml": 340,
+      "Pulszoner": {
+        "Z1": 50,
+        "Z2": 217,
+        "Z3": 322,
+        "Z4": 578,
+        "Z5": 0
+      },
+      "Splits": [
+        {
+          "Varv": 1,
+          "Distans_km": 1.0,
+          "Tid": "06:43",
+          "Takt": "06:43",
+          "Medelpuls": 140,
+          "Maxpuls": 158
+        },
+        {
+          "Varv": 2,
+          "Distans_km": 1.0,
+          "Tid": "06:45",
+          "Takt": "06:45",
+          "Medelpuls": 163,
+          "Maxpuls": 169
+        },
+        {
+          "Varv": 3,
+          "Distans_km": 1.0,
+          "Tid": "06:59",
+          "Takt": "06:59",
+          "Medelpuls": 174,
+          "Maxpuls": 178
+        },
+        {
+          "Varv": 4,
+          "Distans_km": 0.01,
+          "Tid": "00:09",
+          "Takt": "17:45",
+          "Medelpuls": 171,
+          "Maxpuls": 175
+        }
+      ]
+    },
+    {
+      "activity_id": 24764960962,
+      "Datum": "18 Okt (Sön)",
+      "Start": "2026-10-18 11:00",
+      "Typ": "Löpband",
+      "Distans_km": 3.02,
+      "Tid": "20:02",
+      "Takt_klocka": "06:38",
+      "Kcal_klocka": 251,
+      "Medelpuls": 162,
+      "Maxpuls": 178,
+      "Namn": "Löpband",
+      "Aerob_TE": 3.7,
+      "Anaerob_TE": 0.0,
+      "Traning_Load": 101,
+      "Medelkadens": 157,
+      "Maxkadens": 165,
+      "Steglangd_cm": "",
+      "Maxfart_kmh": 9.9,
+      "Body_Battery_diff": "",
+      "Vatskeforlust_ml": 323,
+      "Pulszoner": {
+        "Z1": 70,
+        "Z2": 161,
+        "Z3": 368,
+        "Z4": 590,
+        "Z5": 0
+      },
+      "Splits": [
+        {
+          "Varv": 1,
+          "Distans_km": 1.0,
+          "Tid": "06:40",
+          "Takt": "06:40",
+          "Medelpuls": 147,
+          "Maxpuls": 160
+        },
+        {
+          "Varv": 2,
+          "Distans_km": 1.0,
+          "Tid": "06:32",
+          "Takt": "06:32",
+          "Medelpuls": 165,
+          "Maxpuls": 170
+        },
+        {
+          "Varv": 3,
+          "Distans_km": 1.0,
+          "Tid": "06:35",
+          "Takt": "06:35",
+          "Medelpuls": 174,
+          "Maxpuls": 178
+        },
+        {
+          "Varv": 4,
+          "Distans_km": 0.02,
+          "Tid": "00:15",
+          "Takt": "11:28",
+          "Medelpuls": 177,
+          "Maxpuls": 178
+        }
+      ]
+    },
+    {
+      "activity_id": 24719598011,
+      "Datum": "9 Sep (Ons)",
+      "Start": "2026-09-09 12:50",
+      "Typ": "Löpband",
+      "Distans_km": 2.97,
+      "Tid": "20:57",
+      "Takt_klocka": "07:03",
+      "Kcal_klocka": 272,
+      "Medelpuls": 163,
+      "Maxpuls": 178,
+      "Namn": "Löpband",
+      "Aerob_TE": 3.7,
+      "Anaerob_TE": 0.0,
+      "Traning_Load": 103,
+      "Medelkadens": 154,
+      "Maxkadens": 165,
+      "Steglangd_cm": "",
+      "Maxfart_kmh": 10.4,
+      "Body_Battery_diff": "",
+      "Vatskeforlust_ml": 341,
+      "Pulszoner": {
+        "Z1": 29,
+        "Z2": 146,
+        "Z3": 259,
+        "Z4": 782,
+        "Z5": 0
+      },
+      "Splits": [
+        {
+          "Varv": 1,
+          "Distans_km": 1.0,
+          "Tid": "07:09",
+          "Takt": "07:09",
+          "Medelpuls": 148,
+          "Maxpuls": 164
+        },
+        {
+          "Varv": 2,
+          "Distans_km": 1.0,
+          "Tid": "06:29",
+          "Takt": "06:29",
+          "Medelpuls": 168,
+          "Maxpuls": 172
+        },
+        {
+          "Varv": 3,
+          "Distans_km": 0.97,
+          "Tid": "07:19",
+          "Takt": "07:33",
+          "Medelpuls": 174,
+          "Maxpuls": 178
+        }
+      ]
+    },
+    {
+      "activity_id": 22762538732,
+      "Datum": "4 Maj (Mån)",
+      "Start": "2026-05-04 17:34",
+      "Typ": "Löpband 30m",
+      "Distans_km": 3.36,
+      "Tid": "30:17",
+      "Takt_klocka": "09:01",
+      "Kcal_klocka": 332,
+      "Medelpuls": 144,
+      "Maxpuls": 174,
+      "Namn": "Löpband",
+      "Aerob_TE": 3.2,
+      "Anaerob_TE": 0.5,
+      "Traning_Load": 70,
+      "Medelkadens": 129,
+      "Maxkadens": 196,
+      "Steglangd_cm": "",
+      "Maxfart_kmh": 12.4,
+      "Body_Battery_diff": "",
+      "Vatskeforlust_ml": 452,
+      "Pulszoner": {
+        "Z1": 613,
+        "Z2": 543,
+        "Z3": 546,
+        "Z4": 37,
+        "Z5": 0
+      },
+      "Splits": [
+        {
+          "Varv": 1,
+          "Distans_km": 1.0,
+          "Tid": "06:44",
+          "Takt": "06:44",
+          "Medelpuls": 135,
+          "Maxpuls": 143
+        },
+        {
+          "Varv": 2,
+          "Distans_km": 1.0,
+          "Tid": "09:06",
+          "Takt": "09:06",
+          "Medelpuls": 145,
+          "Maxpuls": 163
+        },
+        {
+          "Varv": 3,
+          "Distans_km": 1.0,
+          "Tid": "09:47",
+          "Takt": "09:47",
+          "Medelpuls": 149,
+          "Maxpuls": 165
+        },
+        {
+          "Varv": 4,
+          "Distans_km": 0.36,
+          "Tid": "04:40",
+          "Takt": "12:57",
+          "Medelpuls": 146,
+          "Maxpuls": 174
+        }
+      ]
+    },
+    {
+      "activity_id": 22690165602,
+      "Datum": "28 Apr (Tis)",
+      "Start": "2026-04-28 13:42",
+      "Typ": "Löpband",
+      "Distans_km": 1.86,
+      "Tid": "20:14",
+      "Takt_klocka": "10:52",
+      "Kcal_klocka": 205,
+      "Medelpuls": 135,
+      "Maxpuls": 175,
+      "Namn": "Löpband",
+      "Aerob_TE": 2.6,
+      "Anaerob_TE": 0.0,
+      "Traning_Load": 41,
+      "Medelkadens": 107,
+      "Maxkadens": 200,
+      "Steglangd_cm": "",
+      "Maxfart_kmh": 16.6,
+      "Body_Battery_diff": "",
+      "Vatskeforlust_ml": 222,
+      "Pulszoner": {
+        "Z1": 405,
+        "Z2": 230,
+        "Z3": 156,
+        "Z4": 75,
+        "Z5": 0
+      },
+      "Splits": [
+        {
+          "Varv": 1,
+          "Distans_km": 1.0,
+          "Tid": "09:46",
+          "Takt": "09:46",
+          "Medelpuls": 122,
+          "Maxpuls": 144
+        },
+        {
+          "Varv": 2,
+          "Distans_km": 0.86,
+          "Tid": "10:28",
+          "Takt": "12:10",
+          "Medelpuls": 147,
+          "Maxpuls": 175
+        }
+      ]
+    },
+    {
+      "activity_id": 22426363829,
+      "Datum": "6 Apr (Mån)",
+      "Start": "2026-04-06 11:40",
+      "Typ": "Löpband 30m",
+      "Distans_km": 3.15,
+      "Tid": "29:05",
+      "Takt_klocka": "09:14",
+      "Kcal_klocka": 369,
+      "Medelpuls": 153,
+      "Maxpuls": 179,
+      "Namn": "Löpband",
+      "Aerob_TE": 3.5,
+      "Anaerob_TE": 0.2,
+      "Traning_Load": 103,
+      "Medelkadens": 131,
+      "Maxkadens": 193,
+      "Steglangd_cm": "",
+      "Maxfart_kmh": 12.5,
+      "Body_Battery_diff": "",
+      "Vatskeforlust_ml": 344,
+      "Pulszoner": {
+        "Z1": 155,
+        "Z2": 603,
+        "Z3": 412,
+        "Z4": 458,
+        "Z5": 4
+      },
+      "Splits": [
+        {
+          "Varv": 1,
+          "Distans_km": 1.0,
+          "Tid": "07:12",
+          "Takt": "07:12",
+          "Medelpuls": 132,
+          "Maxpuls": 151
+        },
+        {
+          "Varv": 2,
+          "Distans_km": 1.0,
+          "Tid": "09:09",
+          "Takt": "09:09",
+          "Medelpuls": 154,
+          "Maxpuls": 168
+        },
+        {
+          "Varv": 3,
+          "Distans_km": 1.0,
+          "Tid": "10:07",
+          "Takt": "10:07",
+          "Medelpuls": 166,
+          "Maxpuls": 179
+        },
+        {
+          "Varv": 4,
+          "Distans_km": 0.15,
+          "Tid": "02:37",
+          "Takt": "17:08",
+          "Medelpuls": 154,
+          "Maxpuls": 172
+        }
+      ]
+    },
+    {
+      "activity_id": 22393080907,
+      "Datum": "3 Apr (Fre)",
+      "Start": "2026-04-03 13:42",
+      "Typ": "Löpband",
+      "Distans_km": 3.21,
+      "Tid": "26:54",
+      "Takt_klocka": "08:22",
+      "Kcal_klocka": 343,
+      "Medelpuls": 153,
+      "Maxpuls": 184,
+      "Namn": "Löpband",
+      "Aerob_TE": 3.4,
+      "Anaerob_TE": 1.8,
+      "Traning_Load": 115,
+      "Medelkadens": 137,
+      "Maxkadens": 240,
+      "Steglangd_cm": "",
+      "Maxfart_kmh": 16.4,
+      "Body_Battery_diff": "",
+      "Vatskeforlust_ml": 359,
+      "Pulszoner": {
+        "Z1": 174,
+        "Z2": 513,
+        "Z3": 358,
+        "Z4": 439,
+        "Z5": 27
+      },
+      "Splits": [
+        {
+          "Varv": 1,
+          "Distans_km": 1.0,
+          "Tid": "06:56",
+          "Takt": "06:56",
+          "Medelpuls": 132,
+          "Maxpuls": 146
+        },
+        {
+          "Varv": 2,
+          "Distans_km": 1.0,
+          "Tid": "08:39",
+          "Takt": "08:39",
+          "Medelpuls": 151,
+          "Maxpuls": 171
+        },
+        {
+          "Varv": 3,
+          "Distans_km": 1.0,
+          "Tid": "08:31",
+          "Takt": "08:31",
+          "Medelpuls": 166,
+          "Maxpuls": 177
+        },
+        {
+          "Varv": 4,
+          "Distans_km": 0.21,
+          "Tid": "02:47",
+          "Takt": "12:57",
+          "Medelpuls": 167,
+          "Maxpuls": 184
+        }
+      ]
+    },
+    {
+      "activity_id": 22158847619,
+      "Datum": "24 Feb (Tis)",
+      "Start": "2026-02-24 19:45",
+      "Typ": "Löpband 16m",
+      "Distans_km": 1.52,
+      "Tid": "16:19",
+      "Takt_klocka": "10:44",
+      "Kcal_klocka": 190,
+      "Medelpuls": 142,
+      "Maxpuls": 166,
+      "Namn": "Löpband",
+      "Aerob_TE": 2.5,
+      "Anaerob_TE": 0.0,
+      "Traning_Load": 44,
+      "Medelkadens": 111,
+      "Maxkadens": 188,
+      "Steglangd_cm": "",
+      "Maxfart_kmh": 12.6,
+      "Body_Battery_diff": "",
+      "Vatskeforlust_ml": 180,
+      "Pulszoner": {
+        "Z1": 327,
+        "Z2": 267,
+        "Z3": 275,
+        "Z4": 3,
+        "Z5": 0
+      },
+      "Splits": [
+        {
+          "Varv": 1,
+          "Distans_km": 1.0,
+          "Tid": "08:13",
+          "Takt": "08:13",
+          "Medelpuls": 136,
+          "Maxpuls": 158
+        },
+        {
+          "Varv": 2,
+          "Distans_km": 0.52,
+          "Tid": "08:06",
+          "Takt": "15:35",
+          "Medelpuls": 148,
+          "Maxpuls": 166
+        }
+      ]
+    }
+  ]
+}
