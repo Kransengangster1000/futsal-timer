@@ -3,12 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <!-- PWA & Android/iOS hemskärms-metataggar -->
-  <meta name="theme-color" content="#0b1120" />
+
+  <!-- PWA & Fullskärms-metataggar -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0f172a" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Futsal Timer" />
+
   <title>Futsal Intervalltimer – Precor &amp; Garmin FR 745</title>
 
   <!-- Google Fonts: Inter -->
@@ -24,9 +27,9 @@
       theme: {
         extend: {
           colors: {
-            appbg: '#0b1120',
-            appcard: '#111827',
-            appsurface: '#1e293b',
+            appbg: '#0f172a',
+            appcard: '#1e293b',
+            appsurface: '#334155',
             accentorange: '#f97316',
             accentgreen: '#10b981',
           },
@@ -39,21 +42,36 @@
   </script>
 
   <style>
+    /* Grundstil & Safe Area för mobilskärmar med notch/statusrad */
     html, body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background-color: #0b1120;
+      background-color: #0f172a;
       color: #f8fafc;
       -webkit-tap-highlight-color: transparent;
-      overscroll-behavior: none;
+      overscroll-behavior-y: contain;
+    }
+
+    .safe-main {
+      padding-top: max(0.75rem, env(safe-area-inset-top));
+      padding-bottom: max(2.5rem, env(safe-area-inset-bottom));
+      padding-left: max(0.875rem, env(safe-area-inset-left));
+      padding-right: max(0.875rem, env(safe-area-inset-right));
+    }
+
+    .safe-active {
+      padding-top: max(0.65rem, env(safe-area-inset-top));
+      padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+      padding-left: max(0.875rem, env(safe-area-inset-left));
+      padding-right: max(0.875rem, env(safe-area-inset-right));
     }
 
     .tabular-nums {
       font-variant-numeric: tabular-nums;
     }
 
-    .h-dvh-safe {
-      height: 100vh;
-      height: 100dvh;
+    .min-h-dvh-safe {
+      min-height: 100vh;
+      min-height: 100dvh;
     }
 
     .phase-transition {
@@ -65,16 +83,55 @@
       50% { transform: scale(1.05); }
     }
     .countdown-pulse {
-      animation: countdownPulse 0.36s ease-in-out;
+      animation: countdownPulse 0.35s ease-in-out;
+    }
+
+    /* Landskapsläge: Kompakt, scrollningsbar 2-kolumnslayout så ingen info klipps bort */
+    @media (orientation: landscape) and (max-height: 540px) {
+      #view-active {
+        max-width: 100% !important;
+        overflow-y: auto !important;
+        height: auto !important;
+        min-height: 100dvh;
+      }
+
+      #active-body-grid {
+        display: grid !important;
+        grid-template-columns: 1fr 1.15fr;
+        gap: 0.75rem;
+        align-items: center;
+        margin-top: 0.35rem;
+        margin-bottom: 0.35rem;
+      }
+
+      #segment-timer {
+        font-size: 3.5rem !important;
+        margin-top: 0.15rem !important;
+        margin-bottom: 0.15rem !important;
+      }
+
+      #active-right-col {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
     }
   </style>
 </head>
 <body class="bg-appbg text-slate-50 antialiased selection:bg-orange-500 selection:text-white">
 
-  <!-- ==================== HUVUDAPP (HEADER + FLIKAR) ==================== -->
-  <div id="view-main" class="min-h-screen flex flex-col max-w-lg mx-auto px-3.5 pt-3 pb-10">
+  <!-- Global Toast-notifiering (t.ex. "Återställde pågående pass") -->
+  <div id="global-toast" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-emerald-500 text-slate-950 font-extrabold text-xs shadow-2xl border border-emerald-300/60 flex items-center gap-2 whitespace-nowrap">
+    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+    </svg>
+    <span id="global-toast-text">Återställde pågående pass</span>
+  </div>
 
-    <!-- Kompakt mobilheader -->
+  <!-- ==================== HUVUDVY (4 FLIKAR) ==================== -->
+  <div id="view-main" class="min-h-dvh-safe flex flex-col max-w-lg mx-auto safe-main">
+
+    <!-- Header -->
     <header class="flex items-center justify-between gap-2 mb-3">
       <div class="flex items-center gap-2 min-w-0">
         <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-orange-500/20 text-orange-400 border border-orange-500/35 shrink-0">
@@ -86,19 +143,19 @@
           <h1 class="text-sm sm:text-base font-black tracking-tight text-white truncate whitespace-nowrap">
             Futsal Intervalltimer
           </h1>
-          <span class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-appsurface border border-slate-700 text-slate-300 whitespace-nowrap shrink-0">
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-appcard border border-slate-700 text-slate-300 whitespace-nowrap shrink-0">
             Precor • FR 745
           </span>
         </div>
       </div>
 
-      <button id="home-sound-btn" type="button" onclick="toggleSound()" aria-label="Ljud på eller av" class="w-9 h-9 rounded-xl bg-appcard border border-slate-800 flex items-center justify-center text-slate-200 active:scale-95 transition shrink-0">
+      <button id="home-sound-btn" type="button" onclick="toggleSound()" aria-label="Ljud på eller av" class="w-9 h-9 rounded-xl bg-appcard border border-slate-700/80 flex items-center justify-center text-slate-200 active:scale-95 transition shrink-0">
         <span id="home-sound-icon"></span>
       </button>
     </header>
 
-    <!-- Fliknavigering (4 flikar) -->
-    <nav class="grid grid-cols-4 gap-1 bg-appcard p-1 rounded-2xl border border-slate-800/90 mb-4 sticky top-2 z-30 shadow-lg">
+    <!-- Fliknavigering -->
+    <nav class="grid grid-cols-4 gap-1 bg-appcard p-1 rounded-2xl border border-slate-700/80 mb-4 sticky top-2 z-30 shadow-lg">
       <button type="button" id="tab-btn-pass" onclick="switchTab('pass')" class="py-2 px-1 rounded-xl text-[11px] font-extrabold transition active:scale-95 text-center">
         Pass
       </button>
@@ -117,50 +174,62 @@
     <!-- ==================== FLIK 1: PASS ==================== -->
     <section id="tab-pass" class="flex-1 space-y-4">
 
-      <!-- 5-stegs Dagsform-reglage (-1,0 till +1,0 km/h) -->
-      <div class="bg-appcard border border-slate-800/90 rounded-2xl p-3.5 shadow-md">
-        <div class="flex items-center justify-between gap-2 mb-2.5">
-          <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
-            <svg class="w-3.5 h-3.5 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-            </svg>
-            Dagsform-reglage
-          </span>
-          <span id="dagsform-badge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-lg bg-appsurface text-slate-200 tabular-nums">
-            Normal (0,0 km/h)
-          </span>
+      <!-- Dagsform-reglage (-1,0 till +1,0 km/h) & Grundlutning -->
+      <div class="bg-appcard border border-slate-700/80 rounded-2xl p-3.5 shadow-md space-y-3">
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+              </svg>
+              Dagsform-reglage
+            </span>
+            <span id="dagsform-badge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-lg bg-appbg text-slate-200 border border-slate-700 tabular-nums">
+              Normal (0,0 km/h)
+            </span>
+          </div>
+
+          <div class="grid grid-cols-5 gap-1 bg-appbg p-1 rounded-xl border border-slate-800">
+            <button type="button" data-offset="-1.0" onclick="setSpeedOffset(-1.0)" class="dagsform-btn py-2 rounded-lg text-center transition active:scale-95">
+              <div class="text-[11px] font-black tabular-nums">-1,0</div>
+              <div class="text-[9px] font-semibold opacity-75">Tung</div>
+            </button>
+            <button type="button" data-offset="-0.5" onclick="setSpeedOffset(-0.5)" class="dagsform-btn py-2 rounded-lg text-center transition active:scale-95">
+              <div class="text-[11px] font-black tabular-nums">-0,5</div>
+              <div class="text-[9px] font-semibold opacity-75">Lugn</div>
+            </button>
+            <button type="button" data-offset="0" onclick="setSpeedOffset(0)" class="dagsform-btn py-2 rounded-lg text-center transition active:scale-95">
+              <div class="text-[11px] font-black tabular-nums">0,0</div>
+              <div class="text-[9px] font-semibold opacity-75">Normal</div>
+            </button>
+            <button type="button" data-offset="0.5" onclick="setSpeedOffset(0.5)" class="dagsform-btn py-2 rounded-lg text-center transition active:scale-95">
+              <div class="text-[11px] font-black tabular-nums">+0,5</div>
+              <div class="text-[9px] font-semibold opacity-75">Pigg</div>
+            </button>
+            <button type="button" data-offset="1.0" onclick="setSpeedOffset(1.0)" class="dagsform-btn py-2 rounded-lg text-center transition active:scale-95">
+              <div class="text-[11px] font-black tabular-nums">+1,0</div>
+              <div class="text-[9px] font-semibold opacity-75">Toppform</div>
+            </button>
+          </div>
         </div>
 
-        <div class="grid grid-cols-5 gap-1 bg-appbg p-1 rounded-xl border border-slate-800">
-          <button type="button" data-offset="-1.0" onclick="setSpeedOffset(-1.0)" class="dagsform-btn py-2 rounded-lg text-center transition active:scale-95">
-            <div class="text-[11px] font-black tabular-nums">-1,0</div>
-            <div class="text-[9px] font-semibold opacity-75">Tung</div>
-          </button>
-          <button type="button" data-offset="-0.5" onclick="setSpeedOffset(-0.5)" class="dagsform-btn py-2 rounded-lg text-center transition active:scale-95">
-            <div class="text-[11px] font-black tabular-nums">-0,5</div>
-            <div class="text-[9px] font-semibold opacity-75">Lugn</div>
-          </button>
-          <button type="button" data-offset="0" onclick="setSpeedOffset(0)" class="dagsform-btn py-2 rounded-lg text-center transition active:scale-95">
-            <div class="text-[11px] font-black tabular-nums">0,0</div>
-            <div class="text-[9px] font-semibold opacity-75">Normal</div>
-          </button>
-          <button type="button" data-offset="0.5" onclick="setSpeedOffset(0.5)" class="dagsform-btn py-2 rounded-lg text-center transition active:scale-95">
-            <div class="text-[11px] font-black tabular-nums">+0,5</div>
-            <div class="text-[9px] font-semibold opacity-75">Pigg</div>
-          </button>
-          <button type="button" data-offset="1.0" onclick="setSpeedOffset(1.0)" class="dagsform-btn py-2 rounded-lg text-center transition active:scale-95">
-            <div class="text-[11px] font-black tabular-nums">+1,0</div>
-            <div class="text-[9px] font-semibold opacity-75">Toppform</div>
-          </button>
+        <!-- Grundlutning -->
+        <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-700/70">
+          <div>
+            <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-300">Grundlutning</div>
+            <div class="text-[10px] text-slate-400">Standard 0,0 % (läggs på alla block)</div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="adjustBaseIncline(-0.5)" class="w-9 h-9 rounded-xl bg-appbg border border-slate-700 text-sm font-black text-white active:scale-95 transition">-</button>
+            <span id="base-incline-display" class="min-w-[54px] text-center text-sm font-black text-amber-300 tabular-nums">0,0 %</span>
+            <button type="button" onclick="adjustBaseIncline(0.5)" class="w-9 h-9 rounded-xl bg-appbg border border-slate-700 text-sm font-black text-white active:scale-95 transition">+</button>
+          </div>
         </div>
-        <p id="dagsform-hint" class="text-[11px] text-slate-400 mt-2 leading-snug">
-          Justerar hastigheten i alla pass direkt. Lutningen per block behålls oförändrad.
-        </p>
       </div>
 
       <!-- Passlista -->
       <div class="flex items-center justify-between px-0.5">
-        <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Futsalpass (20–30 min)</h2>
+        <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Förinlagda pass</h2>
         <button type="button" onclick="openNewInBuilder()" class="text-xs font-extrabold text-orange-400 hover:text-orange-300 flex items-center gap-1 py-1 px-2.5 rounded-xl bg-orange-500/15 border border-orange-500/30 active:scale-95 transition">
           + Nytt pass
         </button>
@@ -169,15 +238,15 @@
       <div id="workout-list" class="space-y-3"></div>
     </section>
 
-    <!-- ==================== FLIK 2: PASSBYGGARE ==================== -->
+    <!-- ==================== FLIK 2: BYGGARE ==================== -->
     <section id="tab-byggare" class="hidden flex-1 space-y-4">
-      <div class="bg-appcard border border-slate-800 rounded-2xl p-4 space-y-3.5 shadow-md">
+      <div class="bg-appcard border border-slate-700/80 rounded-2xl p-4 space-y-3.5 shadow-md">
         <div class="flex items-center justify-between gap-2">
           <div>
             <h2 id="builder-heading" class="text-base font-black text-white">Bygg eget pass</h2>
             <p id="builder-summary" class="text-xs text-orange-400 font-bold mt-0.5 tabular-nums">Total tid: 00:00 • Max lutning: 0,0 %</p>
           </div>
-          <button type="button" onclick="resetBuilderForm()" class="px-2.5 py-1.5 rounded-xl bg-appsurface border border-slate-700 text-[11px] font-bold text-slate-300 active:scale-95 transition">
+          <button type="button" onclick="resetBuilderForm()" class="px-2.5 py-1.5 rounded-xl bg-appbg border border-slate-700 text-[11px] font-bold text-slate-300 active:scale-95 transition">
             Rensa / Nytt
           </button>
         </div>
@@ -200,7 +269,7 @@
         <p id="builder-saved-msg" class="hidden text-xs font-bold text-emerald-400"></p>
 
         <div class="grid grid-cols-2 gap-2.5 pt-2">
-          <button type="button" onclick="saveBuilderWorkout(false)" class="h-12 rounded-xl bg-appsurface hover:bg-slate-700 border border-slate-700 text-white font-extrabold text-sm active:scale-95 transition">
+          <button type="button" onclick="saveBuilderWorkout(false)" class="h-12 rounded-xl bg-appbg hover:bg-slate-800 border border-slate-700 text-white font-extrabold text-sm active:scale-95 transition">
             Spara pass
           </button>
           <button type="button" onclick="saveBuilderWorkout(true)" class="h-12 rounded-xl bg-orange-500 hover:bg-orange-400 text-slate-950 font-black text-sm shadow-lg active:scale-95 transition">
@@ -209,18 +278,16 @@
         </div>
       </div>
 
-      <!-- Lista över sparade egna pass -->
       <div class="space-y-2.5">
         <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400 px-0.5">Mina sparade pass</h3>
         <div id="builder-saved-list" class="space-y-2.5"></div>
       </div>
     </section>
 
-    <!-- ==================== FLIK 3: GARMIN-HISTORIK ==================== -->
+    <!-- ==================== FLIK 3: GARMIN ==================== -->
     <section id="tab-garmin" class="hidden flex-1 space-y-4">
 
-      <!-- Statusrad & knappar -->
-      <div class="bg-appcard border border-slate-800 rounded-2xl p-3.5 shadow-md space-y-3">
+      <div class="bg-appcard border border-slate-700/80 rounded-2xl p-3.5 shadow-md space-y-3">
         <div class="flex items-center justify-between gap-2">
           <div class="min-w-0">
             <h2 class="text-base font-black text-white leading-tight">Garmin-historik</h2>
@@ -234,7 +301,7 @@
         </div>
 
         <div class="grid grid-cols-2 gap-2">
-          <button type="button" onclick="fetchGarminData(true)" class="h-10 rounded-xl bg-appsurface hover:bg-slate-700 border border-slate-700 text-xs font-extrabold text-white flex items-center justify-center gap-1.5 active:scale-95 transition">
+          <button type="button" onclick="fetchGarminData(true)" class="h-10 rounded-xl bg-appbg hover:bg-slate-800 border border-slate-700 text-xs font-extrabold text-white flex items-center justify-center gap-1.5 active:scale-95 transition">
             <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
             </svg>
@@ -245,7 +312,7 @@
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
             </svg>
-            Öppna garmin_data.json
+            Öppna JSON-fil
           </label>
           <input id="garmin-file-input" type="file" accept=".json,application/json" onchange="handleLocalGarminFile(event)" class="hidden" />
         </div>
@@ -257,32 +324,29 @@
           <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
-          <h3 class="text-sm font-black">Ingen garmin_data.json hittades än</h3>
+          <h3 class="text-sm font-black">Ingen garmin_data.json hittades</h3>
         </div>
         <p class="text-xs text-slate-300 leading-relaxed">
-          Lägg upp <code class="px-1.5 py-0.5 rounded bg-appsurface text-amber-200 font-bold">garmin_data.json</code> i samma GitHub-mapp som <code class="text-slate-200">index.html</code> så läser appen in dina pass automatiskt via Netlify.
-        </p>
-        <p class="text-xs text-slate-400 leading-relaxed">
-          Eller tryck på <strong class="text-emerald-300">Öppna garmin_data.json</strong> ovan för att läsa in filen direkt från mobilen.
+          Kör <code class="px-1.5 py-0.5 rounded bg-appbg text-amber-200 font-bold">fetch_garmin.py</code> i Pydroid 3 så laddas <code class="text-slate-200">garmin_data.json</code> upp automatiskt, eller öppna filen lokalt ovan.
         </p>
       </div>
 
       <!-- 3 Nyckeltalskort -->
       <div id="garmin-kpi-grid" class="hidden grid grid-cols-3 gap-2">
-        <div class="bg-appcard border border-slate-800 rounded-2xl p-3 text-center">
+        <div class="bg-appcard border border-slate-700/80 rounded-2xl p-3 text-center">
           <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Löpbandspass</div>
           <div id="kpi-count" class="text-xl font-black text-white tabular-nums mt-1">0</div>
-          <div class="text-[10px] text-slate-500">totalt</div>
+          <div class="text-[10px] text-slate-400">totalt</div>
         </div>
-        <div class="bg-appcard border border-slate-800 rounded-2xl p-3 text-center">
+        <div class="bg-appcard border border-slate-700/80 rounded-2xl p-3 text-center">
           <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">PB Distans</div>
           <div id="kpi-pb" class="text-xl font-black text-orange-400 tabular-nums mt-1">0,00</div>
-          <div class="text-[10px] text-slate-500">km</div>
+          <div class="text-[10px] text-slate-400">km</div>
         </div>
-        <div class="bg-appcard border border-slate-800 rounded-2xl p-3 text-center">
+        <div class="bg-appcard border border-slate-700/80 rounded-2xl p-3 text-center">
           <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Senaste puls</div>
           <div id="kpi-hr" class="text-xl font-black text-emerald-400 tabular-nums mt-1">–</div>
-          <div class="text-[10px] text-slate-500">medel bpm</div>
+          <div class="text-[10px] text-slate-400">medel bpm</div>
         </div>
       </div>
 
@@ -290,13 +354,13 @@
       <div id="garmin-sessions-list" class="space-y-3"></div>
     </section>
 
-    <!-- ==================== FLIK 4: RAPPORT TILL GEMINI ==================== -->
+    <!-- ==================== FLIK 4: RAPPORT ==================== -->
     <section id="tab-rapport" class="hidden flex-1 space-y-4">
 
       <div class="flex items-center justify-between gap-2">
         <div>
           <h2 class="text-base font-black text-white">Rapport till Gemini</h2>
-          <p class="text-[11px] text-slate-400">Inkluderar all tillgänglig Garmin-data</p>
+          <p class="text-[11px] text-slate-400">Fylls i automatiskt från passet eller Garmin</p>
         </div>
         <button type="button" onclick="loadLatestGarminIntoReport()" class="px-3 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-[11px] font-extrabold text-emerald-300 active:scale-95 transition whitespace-nowrap">
           Hämta senaste Garmin
@@ -305,20 +369,36 @@
 
       <div id="report-garmin-toast" class="hidden rounded-xl bg-emerald-500/15 border border-emerald-500/35 px-3 py-2 text-xs font-bold text-emerald-300"></div>
 
-      <!-- Sammanfattning av valt/kört pass -->
-      <div id="report-auto-card" class="bg-appcard border border-slate-800 rounded-2xl p-3.5 text-xs text-slate-300 space-y-1.5"></div>
+      <!-- Sammanfattning av valt pass -->
+      <div id="report-auto-card" class="bg-appcard border border-slate-700/80 rounded-2xl p-3.5 text-xs text-slate-300 space-y-1.5"></div>
 
-      <!-- Snabbval: Kroppskänsla -->
+      <!-- Kroppskänsla -->
       <div>
         <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-300 mb-2">Kroppskänsla</h3>
         <div id="pills-body" class="grid grid-cols-4 gap-2"></div>
       </div>
 
-      <!-- Pulsdropp, Slutpuls & Kommentar -->
-      <div class="bg-appcard border border-slate-800 rounded-2xl p-3.5 space-y-3">
-        <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-300">Återhämtning &amp; Mätvärden</h3>
+      <!-- Mätvärden & Kommentar -->
+      <div class="bg-appcard border border-slate-700/80 rounded-2xl p-3.5 space-y-3">
+        <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-300">Mätvärden &amp; Återhämtning</h3>
 
         <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="rep-dist" class="block text-[11px] font-bold text-slate-300 mb-1">Distans (km)</label>
+            <input id="rep-dist" type="text" inputmode="decimal" placeholder="t.ex. 4,93" oninput="updateReportPreview()" class="w-full bg-appbg border border-slate-700 rounded-xl px-3 py-2 text-sm font-bold text-white tabular-nums focus:outline-none focus:border-orange-500" />
+          </div>
+          <div>
+            <label for="rep-takt" class="block text-[11px] font-bold text-slate-300 mb-1">Takt (min/km)</label>
+            <input id="rep-takt" type="text" placeholder="t.ex. 06:05" oninput="updateReportPreview()" class="w-full bg-appbg border border-slate-700 rounded-xl px-3 py-2 text-sm font-bold text-white tabular-nums focus:outline-none focus:border-orange-500" />
+          </div>
+          <div>
+            <label for="rep-avghr" class="block text-[11px] font-bold text-slate-300 mb-1">Medelpuls (bpm)</label>
+            <input id="rep-avghr" type="number" inputmode="numeric" placeholder="t.ex. 160" oninput="updateReportPreview()" class="w-full bg-appbg border border-slate-700 rounded-xl px-3 py-2 text-sm font-bold text-white tabular-nums focus:outline-none focus:border-orange-500" />
+          </div>
+          <div>
+            <label for="rep-maxhr" class="block text-[11px] font-bold text-slate-300 mb-1">Maxpuls (bpm)</label>
+            <input id="rep-maxhr" type="number" inputmode="numeric" placeholder="t.ex. 178" oninput="updateReportPreview()" class="w-full bg-appbg border border-slate-700 rounded-xl px-3 py-2 text-sm font-bold text-white tabular-nums focus:outline-none focus:border-orange-500" />
+          </div>
           <div>
             <label for="rep-drop" class="block text-[11px] font-bold text-emerald-300 mb-1">Pulsdropp 2 min (bpm)</label>
             <input id="rep-drop" type="number" inputmode="numeric" placeholder="t.ex. 48" oninput="updateReportPreview()" class="w-full bg-appbg border border-slate-700 rounded-xl px-3 py-2 text-sm font-bold text-white tabular-nums focus:outline-none focus:border-emerald-500" />
@@ -327,34 +407,18 @@
             <label for="rep-endhr" class="block text-[11px] font-bold text-emerald-300 mb-1">Slutpuls 2 min (bpm)</label>
             <input id="rep-endhr" type="number" inputmode="numeric" placeholder="t.ex. 118" oninput="updateReportPreview()" class="w-full bg-appbg border border-slate-700 rounded-xl px-3 py-2 text-sm font-bold text-white tabular-nums focus:outline-none focus:border-emerald-500" />
           </div>
-          <div>
-            <label for="rep-dist" class="block text-[11px] font-bold text-slate-400 mb-1">Distans (km)</label>
-            <input id="rep-dist" type="text" inputmode="decimal" placeholder="t.ex. 4,93" oninput="updateReportPreview()" class="w-full bg-appbg border border-slate-700 rounded-xl px-3 py-2 text-sm font-bold text-white tabular-nums focus:outline-none focus:border-orange-500" />
-          </div>
-          <div>
-            <label for="rep-takt" class="block text-[11px] font-bold text-slate-400 mb-1">Takt (min/km)</label>
-            <input id="rep-takt" type="text" placeholder="t.ex. 06:05" oninput="updateReportPreview()" class="w-full bg-appbg border border-slate-700 rounded-xl px-3 py-2 text-sm font-bold text-white tabular-nums focus:outline-none focus:border-orange-500" />
-          </div>
-          <div>
-            <label for="rep-avghr" class="block text-[11px] font-bold text-slate-400 mb-1">Medelpuls (bpm)</label>
-            <input id="rep-avghr" type="number" inputmode="numeric" placeholder="t.ex. 160" oninput="updateReportPreview()" class="w-full bg-appbg border border-slate-700 rounded-xl px-3 py-2 text-sm font-bold text-white tabular-nums focus:outline-none focus:border-orange-500" />
-          </div>
-          <div>
-            <label for="rep-maxhr" class="block text-[11px] font-bold text-slate-400 mb-1">Maxpuls (bpm)</label>
-            <input id="rep-maxhr" type="number" inputmode="numeric" placeholder="t.ex. 178" oninput="updateReportPreview()" class="w-full bg-appbg border border-slate-700 rounded-xl px-3 py-2 text-sm font-bold text-white tabular-nums focus:outline-none focus:border-orange-500" />
-          </div>
         </div>
 
         <div>
-          <label for="rep-notes" class="block text-[11px] font-bold text-slate-400 mb-1">Egen kommentar (valfritt)</label>
-          <textarea id="rep-notes" rows="2" placeholder="t.ex. Backarna kändes starka, bra tryck i vaderna..." oninput="updateReportPreview()" class="w-full bg-appbg border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500 resize-none"></textarea>
+          <label for="rep-notes" class="block text-[11px] font-bold text-slate-300 mb-1">Egen kommentar (valfritt)</label>
+          <textarea id="rep-notes" rows="2" placeholder="t.ex. Kändes starkt i backarna, bra tryck i vaderna..." oninput="updateReportPreview()" class="w-full bg-appbg border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500 resize-none"></textarea>
         </div>
       </div>
 
       <!-- Förhandsvisning -->
       <div>
         <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-1.5 px-0.5">FÖRHANDSVISNING</h3>
-        <pre id="report-preview" class="w-full bg-appcard border border-slate-800 rounded-2xl p-3.5 text-xs text-slate-200 whitespace-pre-wrap font-sans leading-relaxed select-all overflow-x-auto"></pre>
+        <pre id="report-preview" class="w-full bg-appcard border border-slate-700/80 rounded-2xl p-3.5 text-xs text-slate-200 whitespace-pre-wrap font-sans leading-relaxed select-all overflow-x-auto"></pre>
       </div>
 
       <!-- Kopiera-knapp -->
@@ -372,8 +436,8 @@
     </section>
   </div>
 
-  <!-- ==================== AKTIVT LÖPPASS (TIMER-VY, 100dvh) ==================== -->
-  <div id="view-active" class="hidden h-dvh-safe w-full flex flex-col justify-between max-w-lg mx-auto px-3.5 py-2.5 overflow-hidden phase-transition">
+  <!-- ==================== AKTIVT LÖPPASS (TIMER-VY) ==================== -->
+  <div id="view-active" class="hidden min-h-dvh-safe w-full flex flex-col justify-between max-w-lg mx-auto safe-active overflow-y-auto phase-transition">
 
     <!-- Topprad -->
     <div class="flex items-center justify-between gap-2 shrink-0">
@@ -415,78 +479,86 @@
       </div>
     </div>
 
-    <!-- HUVUDYTA: Fas, Nedräkning & Sidoställda kort (HASTIGHET + LUTNING) -->
-    <div class="flex-1 flex flex-col justify-center items-center text-center my-1 min-h-0">
-      <div id="phase-badge" class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-black/35 border border-white/25 text-[10px] font-black uppercase tracking-widest text-white mb-1">
-        UPPVÄRMNING
+    <!-- HUVUDYTA (Blir 2 kolumner i landskapsläge) -->
+    <div id="active-body-grid" class="flex-1 flex flex-col justify-center my-2 min-h-0">
+
+      <!-- Vänster kolumn (i landskap): Fas, Titel & Nedräkning -->
+      <div class="flex flex-col items-center justify-center text-center">
+        <div id="phase-badge" class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-black/35 border border-white/25 text-[10px] font-black uppercase tracking-widest text-white mb-1">
+          UPPVÄRMNING
+        </div>
+
+        <div id="segment-label" class="text-lg sm:text-xl font-black text-white leading-tight px-2 truncate max-w-full">
+          Uppvärmning
+        </div>
+
+        <div id="segment-timer" class="text-[4.5rem] sm:text-[5.5rem] leading-none font-black tracking-tight text-white tabular-nums my-1.5 drop-shadow-md">
+          03:00
+        </div>
+
+        <div class="w-full max-w-[240px] h-1.5 bg-black/35 rounded-full overflow-hidden mb-2">
+          <div id="segment-progress-bar" class="h-full bg-white rounded-full transition-all duration-200" style="width: 0%"></div>
+        </div>
+
+        <div id="segment-sublabel" class="text-[11px] font-semibold text-white/80 mb-2 truncate max-w-full px-1"></div>
       </div>
 
-      <div id="segment-label" class="text-lg sm:text-xl font-black text-white leading-tight px-2 truncate max-w-full">
-        Uppvärmning
-      </div>
-
-      <div id="segment-timer" class="text-[4.5rem] sm:text-[5.5rem] leading-none font-black tracking-tight text-white tabular-nums my-1 drop-shadow-md">
-        03:00
-      </div>
-
-      <div class="w-full max-w-[240px] h-1.5 bg-black/35 rounded-full overflow-hidden mb-2.5">
-        <div id="segment-progress-bar" class="h-full bg-white rounded-full transition-all duration-200" style="width: 0%"></div>
-      </div>
-
-      <!-- Två sidoställda kort: HASTIGHET & LUTNING -->
-      <div class="w-full grid grid-cols-2 gap-2.5">
-        <div class="bg-black/40 border-2 border-white/25 rounded-2xl p-2.5 flex flex-col justify-between backdrop-blur-sm shadow-lg">
-          <div class="flex items-center justify-between gap-1">
-            <span class="text-[10px] font-extrabold uppercase tracking-wider text-white/75">Hastighet</span>
-            <span id="live-speed-pill" class="hidden text-[9px] font-black px-1.5 py-0.5 rounded bg-white/20 text-white tabular-nums"></span>
+      <!-- Höger kolumn (i landskap): Hastighet, Lutning & Nästa steg -->
+      <div id="active-right-col" class="w-full space-y-2">
+        <div class="w-full grid grid-cols-2 gap-2.5">
+          <!-- Hastighetskort -->
+          <div class="bg-black/40 border-2 border-white/25 rounded-2xl p-2.5 flex flex-col justify-between backdrop-blur-sm shadow-lg text-center">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-white/75">Hastighet</span>
+              <span id="live-speed-pill" class="hidden text-[9px] font-black px-1.5 py-0.5 rounded bg-white/20 text-white tabular-nums"></span>
+            </div>
+            <div id="segment-speed" class="text-2xl sm:text-[1.75rem] font-black text-white tabular-nums tracking-tight leading-tight my-1">
+              9,0
+            </div>
+            <div class="text-[10px] font-bold text-white/70 -mt-1 mb-1.5">km/h</div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" onclick="adjustLiveSpeed(-0.5)" class="h-10 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-black text-white active:scale-90 transition tabular-nums">-0,5</button>
+              <button type="button" onclick="adjustLiveSpeed(0.5)" class="h-10 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-black text-white active:scale-90 transition tabular-nums">+0,5</button>
+            </div>
           </div>
-          <div id="segment-speed" class="text-2xl sm:text-[1.75rem] font-black text-white tabular-nums tracking-tight leading-tight my-1.5">
-            9,0
-          </div>
-          <div class="text-[10px] font-bold text-white/70 -mt-1 mb-2">km/h</div>
-          <div class="grid grid-cols-2 gap-1.5">
-            <button type="button" onclick="adjustLiveSpeed(-0.5)" class="h-11 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-sm font-black text-white active:scale-90 transition tabular-nums">-0,5</button>
-            <button type="button" onclick="adjustLiveSpeed(0.5)" class="h-11 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-sm font-black text-white active:scale-90 transition tabular-nums">+0,5</button>
+
+          <!-- Lutningskort -->
+          <div class="bg-black/40 border-2 border-white/25 rounded-2xl p-2.5 flex flex-col justify-between backdrop-blur-sm shadow-lg text-center">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-white/75">Lutning</span>
+              <span id="live-incline-pill" class="hidden text-[9px] font-black px-1.5 py-0.5 rounded bg-amber-400/30 text-amber-200 tabular-nums"></span>
+            </div>
+            <div id="segment-incline" class="text-2xl sm:text-[1.75rem] font-black text-white tabular-nums tracking-tight leading-tight my-1">
+              0,0 %
+            </div>
+            <div class="text-[10px] font-bold text-white/70 -mt-1 mb-1.5">Precor lutning</div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" onclick="adjustLiveIncline(-0.5)" class="h-10 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-black text-white active:scale-90 transition tabular-nums">-0,5 %</button>
+              <button type="button" onclick="adjustLiveIncline(0.5)" class="h-10 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-black text-white active:scale-90 transition tabular-nums">+0,5 %</button>
+            </div>
           </div>
         </div>
 
-        <div class="bg-black/40 border-2 border-white/25 rounded-2xl p-2.5 flex flex-col justify-between backdrop-blur-sm shadow-lg">
-          <div class="flex items-center justify-between gap-1">
-            <span class="text-[10px] font-extrabold uppercase tracking-wider text-white/75">Lutning</span>
-            <span id="live-incline-pill" class="hidden text-[9px] font-black px-1.5 py-0.5 rounded bg-amber-400/30 text-amber-200 tabular-nums"></span>
+        <!-- Nästa steg-förvarning -->
+        <div id="next-step-box" class="bg-black/40 border border-white/20 rounded-2xl px-3.5 py-2 flex items-center justify-between gap-2.5">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-white/70">Nästa steg</span>
+              <span id="next-step-phase-dot" class="w-2 h-2 rounded-full bg-orange-400"></span>
+              <span id="next-incline-alert" class="hidden text-[9px] font-black px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 uppercase">Ändra lutning!</span>
+            </div>
+            <div id="next-step-label" class="text-xs sm:text-sm font-extrabold text-white truncate">Intervall 1</div>
           </div>
-          <div id="segment-incline" class="text-2xl sm:text-[1.75rem] font-black text-white tabular-nums tracking-tight leading-tight my-1.5">
-            0,0 %
-          </div>
-          <div class="text-[10px] font-bold text-white/70 -mt-1 mb-2">Precor lutning</div>
-          <div class="grid grid-cols-2 gap-1.5">
-            <button type="button" onclick="adjustLiveIncline(-0.5)" class="h-11 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-sm font-black text-white active:scale-90 transition tabular-nums">-0,5 %</button>
-            <button type="button" onclick="adjustLiveIncline(0.5)" class="h-11 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-sm font-black text-white active:scale-90 transition tabular-nums">+0,5 %</button>
+          <div class="text-right shrink-0">
+            <div id="next-step-speed" class="text-sm font-black text-white tabular-nums leading-tight">12,5 km/h</div>
+            <div id="next-step-incline" class="text-xs font-extrabold text-amber-300 tabular-nums leading-tight mt-0.5">Lutning 0,0 %</div>
           </div>
         </div>
-      </div>
-
-      <div id="segment-sublabel" class="text-[11px] font-semibold text-white/80 mt-2 truncate max-w-full px-1"></div>
-    </div>
-
-    <!-- NÄSTA STEG-FÖRVARNING -->
-    <div id="next-step-box" class="shrink-0 bg-black/40 border border-white/20 rounded-2xl px-3.5 py-2 mb-2 flex items-center justify-between gap-2.5">
-      <div class="min-w-0">
-        <div class="flex items-center gap-1.5">
-          <span class="text-[10px] font-extrabold uppercase tracking-wider text-white/70">Nästa steg</span>
-          <span id="next-step-phase-dot" class="w-2 h-2 rounded-full bg-orange-400"></span>
-          <span id="next-incline-alert" class="hidden text-[9px] font-black px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 uppercase">Ändra lutning!</span>
-        </div>
-        <div id="next-step-label" class="text-xs sm:text-sm font-extrabold text-white truncate">Intervall 1</div>
-      </div>
-      <div class="text-right shrink-0">
-        <div id="next-step-speed" class="text-sm font-black text-white tabular-nums leading-tight">12,5 km/h</div>
-        <div id="next-step-incline" class="text-xs font-extrabold text-amber-300 tabular-nums leading-tight mt-0.5">Lutning 0,0 %</div>
       </div>
     </div>
 
     <!-- KONTROLLER -->
-    <div class="grid grid-cols-4 gap-2 shrink-0 pb-1">
+    <div class="grid grid-cols-4 gap-2 shrink-0 pt-1">
       <button type="button" onclick="prevSegment()" aria-label="Föregående block" class="h-14 rounded-2xl bg-black/35 border border-white/25 flex flex-col items-center justify-center text-white active:scale-95 transition">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
         <span class="text-[10px] font-extrabold">Föreg.</span>
@@ -504,12 +576,12 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL: AVSLUTA PASS ==================== -->
+  <!-- ==================== MODAL: AVSLUTA PASS (BAKÅTSPÄRR) ==================== -->
   <div id="modal-cancel" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-xs bg-appcard border border-slate-800 rounded-3xl p-5 text-center shadow-2xl">
-      <h3 class="text-lg font-black text-white">Avsluta passet?</h3>
-      <p class="text-xs text-slate-400 mt-1.5 mb-5 leading-relaxed">
-        Gå direkt till Rapport-vyn för att kopiera passet till Gemini, eller avbryt utan rapport.
+    <div class="w-full max-w-xs bg-appcard border border-slate-700 rounded-3xl p-5 text-center shadow-2xl">
+      <h3 class="text-lg font-black text-white">Avsluta pågående pass?</h3>
+      <p class="text-xs text-slate-300 mt-1.5 mb-5 leading-relaxed">
+        Ditt pass sparas automatiskt i bakgrunden. Vill du gå till Rapport-fliken eller avbryta helt?
       </p>
       <div class="space-y-2.5">
         <button type="button" onclick="finishWorkoutToReport(true)" class="w-full h-12 rounded-xl bg-emerald-500 text-slate-950 font-black text-sm active:scale-95 transition">
@@ -518,7 +590,7 @@
         <button type="button" onclick="confirmCancelWorkout()" class="w-full h-12 rounded-xl bg-red-600/90 text-white font-bold text-sm active:scale-95 transition">
           Avbryt utan rapport
         </button>
-        <button type="button" onclick="closeCancelModal()" class="w-full h-11 rounded-xl bg-appsurface text-slate-200 font-bold text-sm active:scale-95 transition">
+        <button type="button" onclick="closeCancelModal()" class="w-full h-11 rounded-xl bg-appbg border border-slate-700 text-slate-200 font-bold text-sm active:scale-95 transition">
           Fortsätt springa
         </button>
       </div>
@@ -528,9 +600,10 @@
   <!-- ==================== APPLIKATIONSLOGIK ==================== -->
   <script>
     /* =========================================================================
-       1. KONSTANTER & FÖRINLAGDA FUTSALPASS (5 ST)
+       1. KONSTANTER & FÖRINLAGDA PASS
        ========================================================================= */
-    const STORAGE_KEY_CUSTOM = 'futsal_timer_custom_workouts_v5';
+    const STORAGE_KEY_CUSTOM = 'futsal_timer_custom_workouts_v6';
+    const STORAGE_KEY_ACTIVE = 'futsal_timer_active_session_v1';
     const BODY_FEEL_OPTIONS = ['Lätt', 'Lagom', 'Tungt', 'Slut'];
 
     const ZONE_STYLES = {
@@ -542,14 +615,68 @@
     };
 
     function buildPresets() {
-      // 1. Backintervaller (Futsalstyrka) – 20 min, Max 3,5 %
+      // 1. Löpband 30m
+      const lopband30 = [
+        { label: 'Uppvärmning', sublabel: 'Mjuk start, hitta rytmen', duration: 300, speed: 9.0, incline: 0.0, phase: 'warmup' },
+        { label: 'Distansblock', sublabel: 'Jämn, kontrollerad fart', duration: 1200, speed: 10.0, incline: 0.0, phase: 'work' },
+        { label: 'Nedvarvning', sublabel: 'Rulla av lugnt inför 2 min pulsdropp', duration: 300, speed: 8.0, incline: 0.0, phase: 'cooldown' },
+      ];
+
+      // 2. Löpband 20m
+      const lopband20 = [
+        { label: 'Uppvärmning', sublabel: 'Mjuk start på plant band', duration: 180, speed: 9.0, incline: 0.0, phase: 'warmup' },
+        { label: 'Temposträcka', sublabel: 'Stabil tröskelfart', duration: 840, speed: 10.3, incline: 0.0, phase: 'work' },
+        { label: 'Nedvarvning', sublabel: 'Lugn jogg inför 2 min pulsdropp', duration: 180, speed: 8.0, incline: 0.0, phase: 'cooldown' },
+      ];
+
+      // 3. Futsal 30s/30s intervaller (20 min)
+      const futsal30 = [
+        { label: 'Uppvärmning', sublabel: 'Väck fotleder och höfter', duration: 240, speed: 9.0, incline: 0.0, phase: 'warmup' },
+      ];
+      for (let i = 1; i <= 12; i++) {
+        futsal30.push({
+          label: `Omställning ${i}/12`,
+          sublabel: 'Snabb 30s kontring i matchfart',
+          duration: 30, speed: 13.5, incline: 0.0, phase: 'work',
+        });
+        futsal30.push({
+          label: `Aktiv vila (${i}/12)`,
+          sublabel: 'Lugn jogg, sänk axlarna',
+          duration: 30, speed: 8.0, incline: 0.0, phase: 'rest',
+        });
+      }
+      futsal30.push({
+        label: 'Nedvarvning', sublabel: 'Lugn avslutning inför pulsdropp', duration: 240, speed: 7.5, incline: 0.0, phase: 'cooldown',
+      });
+
+      // 4. Futsal 1m/1m intervaller (20 min)
+      const futsal60 = [
+        { label: 'Uppvärmning', sublabel: 'Stegra mjukt upp i arbetstempo', duration: 240, speed: 9.0, incline: 0.0, phase: 'warmup' },
+      ];
+      for (let i = 1; i <= 6; i++) {
+        futsal60.push({
+          label: `Intervall ${i}/6`,
+          sublabel: '1 min hög futsalpress',
+          duration: 60, speed: 12.5, incline: 0.0, phase: 'work',
+        });
+        futsal60.push({
+          label: `Vila (${i}/6)`,
+          sublabel: '1 min lugn jogg och djup andning',
+          duration: 60, speed: 8.0, incline: 0.0, phase: 'rest',
+        });
+      }
+      futsal60.push({
+        label: 'Nedvarvning', sublabel: 'Lugn jogg inför 2 min pulsdropp', duration: 240, speed: 7.5, incline: 0.0, phase: 'cooldown',
+      });
+
+      // 5. Backintervaller (Futsalstyrka)
       const backar = [
-        { label: 'Uppvärmning', sublabel: 'Mjuk start på plant band (0 %)', duration: 240, speed: 9.0, incline: 0.0, phase: 'warmup' },
+        { label: 'Uppvärmning', sublabel: 'Mjuk start på 0 %', duration: 240, speed: 9.0, incline: 0.0, phase: 'warmup' },
       ];
       for (let i = 1; i <= 6; i++) {
         backar.push({
           label: `Backe ${i}/6`,
-          sublabel: 'Kort, kraftfullt futsalsteg i motlut',
+          sublabel: 'Kraftfullt futsalsteg i motlut',
           duration: 60, speed: 10.5, incline: 3.5, phase: 'work',
         });
         backar.push({
@@ -559,117 +686,54 @@
         });
       }
       backar.push({
-        label: 'Nedvarvning', sublabel: 'Lugn jogg på 0 % inför 2 min pulsdropp', duration: 240, speed: 7.5, incline: 0.0, phase: 'cooldown',
+        label: 'Nedvarvning', sublabel: 'Lugn jogg på 0 %', duration: 240, speed: 7.5, incline: 0.0, phase: 'cooldown',
       });
-
-      // 2. Futsal 30/30 – 20 min
-      const trettio = [
-        { label: 'Uppvärmning', sublabel: 'Väck fotleder och höfter', duration: 240, speed: 9.0, incline: 0.0, phase: 'warmup' },
-      ];
-      for (let i = 1; i <= 12; i++) {
-        trettio.push({
-          label: `Omställning ${i}/12`,
-          sublabel: 'Snabb 30s kontring i matchfart',
-          duration: 30, speed: 13.5, incline: 0.0, phase: 'work',
-        });
-        trettio.push({
-          label: `Aktiv vila (${i}/12)`,
-          sublabel: 'Lugn jogg, sänk axlarna',
-          duration: 30, speed: 8.0, incline: 0.0, phase: 'rest',
-        });
-      }
-      trettio.push({
-        label: 'Nedvarvning', sublabel: 'Rulla av lugnt inför 2 min pulsdropp', duration: 240, speed: 7.5, incline: 0.0, phase: 'cooldown',
-      });
-
-      // 3. Explosiv 45/15 – 20 min
-      const fyrtiofem = [
-        { label: 'Uppvärmning', sublabel: 'Stegra mjukt upp i arbetstempo', duration: 300, speed: 9.0, incline: 0.0, phase: 'warmup' },
-      ];
-      for (let i = 1; i <= 12; i++) {
-        fyrtiofem.push({
-          label: `Press ${i}/12`,
-          sublabel: 'Hög futsalpress – rappt steg',
-          duration: 45, speed: 13.0, incline: 0.5, phase: 'work',
-        });
-        fyrtiofem.push({
-          label: `Kort vila (${i}/12)`,
-          sublabel: '15s återhämtning – var redo igen!',
-          duration: 15, speed: 7.5, incline: 0.0, phase: 'rest',
-        });
-      }
-      fyrtiofem.push({
-        label: 'Nedvarvning', sublabel: 'Lugn nedvarvning inför pulsdropp', duration: 180, speed: 7.5, incline: 0.0, phase: 'cooldown',
-      });
-
-      // 4. Matchpyramid – 25 min
-      const pyramid = [
-        { label: 'Uppvärmning', sublabel: 'Mjuk start inför pyramiden', duration: 240, speed: 9.0, incline: 0.0, phase: 'warmup' },
-        { label: 'Intervall 1 min', sublabel: 'Hitta rytmen', duration: 60, speed: 13.5, incline: 0.0, phase: 'work' },
-        { label: 'Vila 1 min', sublabel: 'Lugn jogg', duration: 60, speed: 8.0, incline: 0.0, phase: 'rest' },
-        { label: 'Intervall 2 min', sublabel: 'Stabil matchfart', duration: 120, speed: 12.8, incline: 0.0, phase: 'work' },
-        { label: 'Vila 1 min', sublabel: 'Andas djupt', duration: 60, speed: 8.0, incline: 0.0, phase: 'rest' },
-        { label: 'Topp: 3 min byte', sublabel: 'Ett helt futsalbyte – håll ihop hållningen', duration: 180, speed: 12.2, incline: 0.5, phase: 'work' },
-        { label: 'Vila 1,5 min', sublabel: 'Bänkvila efter toppen', duration: 90, speed: 7.8, incline: 0.0, phase: 'rest' },
-        { label: 'Intervall 2 min', sublabel: 'Nedförsbacke i pyramiden – öka igen', duration: 120, speed: 13.0, incline: 0.0, phase: 'work' },
-        { label: 'Vila 1 min', sublabel: 'Samla kraft inför spurten', duration: 60, speed: 8.0, incline: 0.0, phase: 'rest' },
-        { label: 'Intervall 1 min', sublabel: 'Avslutande spurt!', duration: 60, speed: 14.0, incline: 0.0, phase: 'work' },
-        { label: 'Nedvarvning', sublabel: 'Rulla av lugnt', duration: 450, speed: 8.0, incline: 0.0, phase: 'cooldown' },
-      ];
-
-      // 5. Distans & Återhämtning – 30 min
-      const distans = [
-        { label: 'Lugn start', sublabel: 'Mjuk inledning utan stress', duration: 300, speed: 8.5, incline: 0.0, phase: 'warmup' },
-        { label: 'Aerob bas', sublabel: 'Jämnt, behagligt prat-tempo', duration: 900, speed: 9.8, incline: 0.0, phase: 'work' },
-        { label: 'Lätt motlut', sublabel: 'Mjuk styrkepuls i 1 % lutning', duration: 300, speed: 9.5, incline: 1.0, phase: 'work' },
-        { label: 'Nedvarvning', sublabel: 'Lugn avslutning inför 2 min pulsdropp', duration: 300, speed: 8.0, incline: 0.0, phase: 'cooldown' },
-      ];
 
       return [
+        {
+          id: 'lopband-30m',
+          title: 'Löpband 30m',
+          tag: 'Distans',
+          tagColor: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/35',
+          description: '30 min • 5m uppv + 20m stabil distans + 5m nedvarvning.',
+          isPreset: true,
+          segments: lopband30,
+        },
+        {
+          id: 'lopband-20m',
+          title: 'Löpband 20m',
+          tag: 'Tempo',
+          tagColor: 'bg-sky-500/20 text-sky-300 border-sky-500/35',
+          description: '20 min • 3m uppv + 14m tempo + 3m nedvarvning.',
+          isPreset: true,
+          segments: lopband20,
+        },
+        {
+          id: 'futsal-30-30',
+          title: 'Futsal 30s/30s intervaller',
+          tag: 'Omställning',
+          tagColor: 'bg-orange-500/20 text-orange-300 border-orange-500/35',
+          description: '20 min • 4m uppv + 12×(30s kontring / 30s jogg) + 4m nedvarvning.',
+          isPreset: true,
+          segments: futsal30,
+        },
+        {
+          id: 'futsal-1m-1m',
+          title: 'Futsal 1m/1m intervaller',
+          tag: 'Matchtempo',
+          tagColor: 'bg-red-500/20 text-red-300 border-red-500/35',
+          description: '20 min • 4m uppv + 6×(1m press / 1m jogg) + 4m nedvarvning.',
+          isPreset: true,
+          segments: futsal60,
+        },
         {
           id: 'backintervaller',
           title: 'Backintervaller (Futsalstyrka)',
           tag: 'Styrka & Backe',
           tagColor: 'bg-amber-500/20 text-amber-300 border-amber-500/35',
-          description: '20 min • 4m uppv + 6×(1m backe @ 3,5 % / 1m plant @ 0 %) + 4m nedvarvning.',
+          description: '20 min • 4m uppv + 6×(1m backe @ 3,5 % / 1m plant) + 4m nedvarvning.',
           isPreset: true,
           segments: backar,
-        },
-        {
-          id: 'futsal-30-30',
-          title: 'Futsal 30/30',
-          tag: 'Omställning',
-          tagColor: 'bg-orange-500/20 text-orange-300 border-orange-500/35',
-          description: '20 min • 4m uppv + 12×(30s kontring / 30s jogg) + 4m nedvarvning.',
-          isPreset: true,
-          segments: trettio,
-        },
-        {
-          id: 'explosiv-45-15',
-          title: 'Explosiv 45/15',
-          tag: 'Hög press',
-          tagColor: 'bg-red-500/20 text-red-300 border-red-500/35',
-          description: '20 min • 5m uppv + 12×(45s press @ 0,5 % / 15s kort vila) + 3m nedv.',
-          isPreset: true,
-          segments: fyrtiofem,
-        },
-        {
-          id: 'matchpyramid',
-          title: 'Matchpyramid',
-          tag: 'Matchtempo',
-          tagColor: 'bg-blue-500/20 text-blue-300 border-blue-500/35',
-          description: '25 min • 1–2–3–2–1 min pyramid med stegrad fart mot slutet.',
-          isPreset: true,
-          segments: pyramid,
-        },
-        {
-          id: 'distans-aterhamtning',
-          title: 'Distans & Återhämtning',
-          tag: 'Aerob bas',
-          tagColor: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/35',
-          description: '30 min • Kontrollerad aerob bas med 5 min lätt 1,0 % lutning.',
-          isPreset: true,
-          segments: distans,
         },
       ];
     }
@@ -681,6 +745,7 @@
        ========================================================================= */
     let activeTab = 'pass';
     let baseSpeedOffset = 0;
+    let baseInclineOffset = 0;
     let liveSpeedOffset = 0;
     let liveInclineOffset = 0;
     let observedMinIncline = 0;
@@ -709,6 +774,7 @@
     let lastTickTime = null;
     let timerRafId = null;
     let lastBeepSecond = null;
+    let lastAutosaveTs = 0;
 
     // Rapport state
     let currentReport = createEmptyReport();
@@ -735,7 +801,6 @@
         hrDrop: '',
         endHr2Min: '',
         notes: '',
-        // Utökade Garmin-fält (sparas som råobjekt från valt pass)
         garminExtras: null,
       };
     }
@@ -754,11 +819,18 @@
       return num.toFixed(decimals).replace('.', ',');
     }
 
-    function parseMmSsToSec(str) {
-      if (!str || typeof str !== 'string') return 0;
-      const parts = str.split(':').map((p) => parseInt(p, 10) || 0);
-      if (parts.length === 2) return parts[0] * 60 + parts[1];
-      if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+    /**
+     * Tolkar pulszonstid oavsett om JSON innehåller sekunder (t.ex. 71) eller "mm:ss".
+     */
+    function parseZoneToSec(val) {
+      if (typeof val === 'number' && !Number.isNaN(val)) return Math.max(0, Math.round(val));
+      if (typeof val === 'string') {
+        const trimmed = val.trim();
+        if (/^\d+$/.test(trimmed)) return parseInt(trimmed, 10);
+        const parts = trimmed.split(':').map((p) => parseInt(p, 10) || 0);
+        if (parts.length === 2) return parts[0] * 60 + parts[1];
+        if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+      }
       return 0;
     }
 
@@ -786,7 +858,7 @@
     }
 
     function getEffectiveIncline(seg, offset) {
-      const base = typeof seg.incline === 'number' ? seg.incline : 0;
+      const base = (typeof seg.incline === 'number' ? seg.incline : 0) + baseInclineOffset;
       return Math.max(0, Math.min(15, Math.round((base + offset) * 2) / 2));
     }
 
@@ -799,7 +871,7 @@
     }
 
     function getWorkoutInclineRange(w) {
-      const vals = w.segments.map((s) => (typeof s.incline === 'number' ? s.incline : 0));
+      const vals = w.segments.map((s) => Math.max(0, Math.min(15, (typeof s.incline === 'number' ? s.incline : 0) + baseInclineOffset)));
       return { min: Math.min(...vals), max: Math.max(...vals) };
     }
 
@@ -814,7 +886,7 @@
         case 'warmup':
           return { bg: 'bg-blue-950', badge: 'UPPVÄRMNING', dot: 'bg-blue-400', name: 'Uppvärmning' };
         case 'work':
-          return { bg: 'bg-orange-700', badge: 'INTERVALL / HÅRT', dot: 'bg-orange-400', name: 'Intervall' };
+          return { bg: 'bg-orange-700', badge: 'INTERVALL / ARBETE', dot: 'bg-orange-400', name: 'Intervall' };
         case 'rest':
           return { bg: 'bg-emerald-900', badge: 'AKTIV VILA', dot: 'bg-emerald-400', name: 'Vila' };
         case 'cooldown':
@@ -831,6 +903,14 @@
         dateStr: `${dateObj.getDate()} ${months[dateObj.getMonth()]} (${days[dateObj.getDay()]})`,
         timeStr: `${String(dateObj.getHours()).padStart(2, '0')}:${String(dateObj.getMinutes()).padStart(2, '0')}`,
       };
+    }
+
+    function showGlobalToast(message) {
+      const toast = document.getElementById('global-toast');
+      const text = document.getElementById('global-toast-text');
+      text.textContent = message;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 3800);
     }
 
     function loadCustomWorkouts() {
@@ -853,7 +933,207 @@
     }
 
     /* =========================================================================
-       4. FLIKNAVIGERING
+       4. AUTOSPARNING & ÅTERSTÄLLNING AV PÅGÅENDE PASS (LOCALSTORAGE)
+       ========================================================================= */
+    function saveActiveSessionToStorage() {
+      if (!activeWorkout) return;
+      try {
+        const seg = activeWorkout.segments[currentSegmentIdx];
+        const remMs = Math.max(0, seg.duration * 1000 - segmentElapsedMs);
+        const state = {
+          workout: activeWorkout,
+          currentStepIndex: currentSegmentIdx,
+          isRunning: !isPaused,
+          isPaused: isPaused,
+          stepEndTimestamp: isPaused ? null : Date.now() + remMs,
+          remainingSeconds: remMs / 1000,
+          dagsformOffset: baseSpeedOffset,
+          baseInclineOffset: baseInclineOffset,
+          liveSpeedOffset: liveSpeedOffset,
+          liveInclineOffset: liveInclineOffset,
+          observedMinIncline: observedMinIncline,
+          observedMaxIncline: observedMaxIncline,
+          liveSpeedChanged: liveSpeedChanged,
+          liveInclineChanged: liveInclineChanged,
+          totalElapsedSec: getWorkoutElapsedSec(),
+          savedAt: Date.now(),
+        };
+        localStorage.setItem(STORAGE_KEY_ACTIVE, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function clearActiveSessionStorage() {
+      try {
+        localStorage.removeItem(STORAGE_KEY_ACTIVE);
+      } catch (e) {}
+    }
+
+    function restoreActiveSessionIfAny() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_ACTIVE);
+        if (!raw) return false;
+        const saved = JSON.parse(raw);
+        if (!saved || !saved.workout || !Array.isArray(saved.workout.segments) || saved.workout.segments.length === 0) {
+          clearActiveSessionStorage();
+          return false;
+        }
+
+        // Ignorera pass som sparades för mer än 6 timmar sedan
+        if (saved.savedAt && Date.now() - saved.savedAt > 6 * 60 * 60 * 1000) {
+          clearActiveSessionStorage();
+          return false;
+        }
+
+        activeWorkout = saved.workout;
+        baseSpeedOffset = typeof saved.dagsformOffset === 'number' ? saved.dagsformOffset : 0;
+        baseInclineOffset = typeof saved.baseInclineOffset === 'number' ? saved.baseInclineOffset : 0;
+        liveSpeedOffset = typeof saved.liveSpeedOffset === 'number' ? saved.liveSpeedOffset : 0;
+        liveInclineOffset = typeof saved.liveInclineOffset === 'number' ? saved.liveInclineOffset : 0;
+        observedMinIncline = typeof saved.observedMinIncline === 'number' ? saved.observedMinIncline : 0;
+        observedMaxIncline = typeof saved.observedMaxIncline === 'number' ? saved.observedMaxIncline : 0;
+        liveSpeedChanged = !!saved.liveSpeedChanged;
+        liveInclineChanged = !!saved.liveInclineChanged;
+        isPaused = !!saved.isPaused;
+
+        let idx = Math.min(saved.currentStepIndex || 0, activeWorkout.segments.length - 1);
+        let segDurMs = activeWorkout.segments[idx].duration * 1000;
+
+        if (!isPaused && saved.stepEndTimestamp) {
+          let remMs = saved.stepEndTimestamp - Date.now();
+          while (remMs <= 0 && idx < activeWorkout.segments.length - 1) {
+            idx++;
+            segDurMs = activeWorkout.segments[idx].duration * 1000;
+            remMs += segDurMs;
+          }
+          if (remMs <= 0) {
+            // Passet hann löpa ut medan appen var stängd
+            currentSegmentIdx = activeWorkout.segments.length - 1;
+            segmentElapsedMs = activeWorkout.segments[currentSegmentIdx].duration * 1000;
+            clearActiveSessionStorage();
+            finishWorkoutToReport(false);
+            showGlobalToast('Passet slutfördes – öppnade rapporten');
+            return true;
+          }
+          currentSegmentIdx = idx;
+          segmentElapsedMs = Math.max(0, segDurMs - remMs);
+        } else {
+          currentSegmentIdx = idx;
+          const remMs = Math.max(0, (saved.remainingSeconds || 0) * 1000);
+          segmentElapsedMs = Math.max(0, segDurMs - remMs);
+        }
+
+        // Återställ gränssnittet direkt till aktiv timer
+        document.getElementById('view-main').classList.add('hidden');
+        document.getElementById('view-active').classList.remove('hidden');
+        document.getElementById('active-workout-title').textContent = activeWorkout.title;
+
+        lastBeepSecond = null;
+        lastTickTime = performance.now();
+        enableBackProtection();
+        updatePauseButtonUI();
+        updateLivePills();
+        renderActiveSegmentStatic();
+        updateTimerDisplays();
+        if (!isPaused) {
+          requestWakeLock();
+          lockPortraitOrientation();
+        }
+
+        if (timerRafId) cancelAnimationFrame(timerRafId);
+        timerRafId = requestAnimationFrame(tickWorkout);
+
+        showGlobalToast('Återställde pågående pass');
+        return true;
+      } catch (e) {
+        clearActiveSessionStorage();
+        return false;
+      }
+    }
+
+    /* =========================================================================
+       5. BAKÅTSPÄRR, UNLOAD-SKYDD, ORIENTERINGSLÅS & WAKE LOCK
+       ========================================================================= */
+    function enableBackProtection() {
+      try {
+        history.pushState({ workoutActive: true }, '', window.location.href);
+      } catch (e) {}
+    }
+
+    window.addEventListener('popstate', () => {
+      if (activeWorkout) {
+        try {
+          history.pushState({ workoutActive: true }, '', window.location.href);
+        } catch (e) {}
+        openCancelModal();
+      }
+    });
+
+    window.addEventListener('beforeunload', (e) => {
+      if (activeWorkout) {
+        saveActiveSessionToStorage();
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
+
+    async function lockPortraitOrientation() {
+      try {
+        if (screen.orientation && typeof screen.orientation.lock === 'function') {
+          await screen.orientation.lock('portrait');
+        }
+      } catch (e) {}
+    }
+
+    function unlockOrientation() {
+      try {
+        if (screen.orientation && typeof screen.orientation.unlock === 'function') {
+          screen.orientation.unlock();
+        }
+      } catch (e) {}
+    }
+
+    function updateWakeLockUI(active) {
+      const dot = document.getElementById('wakelock-dot');
+      const txt = document.getElementById('wakelock-text');
+      if (!dot || !txt) return;
+      dot.className = active ? 'w-2 h-2 rounded-full bg-emerald-400' : 'w-2 h-2 rounded-full bg-slate-400';
+      txt.textContent = active ? 'Skärm vaken' : 'Skärm';
+    }
+
+    async function requestWakeLock() {
+      try {
+        if ('wakeLock' in navigator) {
+          wakeLock = await navigator.wakeLock.request('screen');
+          updateWakeLockUI(true);
+          wakeLock.addEventListener('release', () => updateWakeLockUI(false));
+        }
+      } catch (e) {
+        updateWakeLockUI(false);
+      }
+    }
+
+    async function releaseWakeLock() {
+      try {
+        if (wakeLock) {
+          await wakeLock.release();
+          wakeLock = null;
+        }
+      } catch (e) {}
+      updateWakeLockUI(false);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (activeWorkout) {
+        if (document.visibilityState === 'hidden') {
+          saveActiveSessionToStorage();
+        } else if (document.visibilityState === 'visible' && !isPaused) {
+          requestWakeLock();
+        }
+      }
+    });
+
+    /* =========================================================================
+       6. FLIKNAVIGERING & LJUD (WEB AUDIO API)
        ========================================================================= */
     function switchTab(tabName) {
       activeTab = tabName;
@@ -876,9 +1156,6 @@
       window.scrollTo(0, 0);
     }
 
-    /* =========================================================================
-       5. LJUD (WEB AUDIO API) & WAKE LOCK
-       ========================================================================= */
     function initAudio() {
       try {
         if (!audioCtx) {
@@ -944,47 +1221,12 @@
       updateSoundIcons();
     }
 
-    function updateWakeLockUI(active) {
-      const dot = document.getElementById('wakelock-dot');
-      const txt = document.getElementById('wakelock-text');
-      if (!dot || !txt) return;
-      dot.className = active ? 'w-2 h-2 rounded-full bg-emerald-400' : 'w-2 h-2 rounded-full bg-slate-400';
-      txt.textContent = active ? 'Skärm vaken' : 'Skärm';
-    }
-
-    async function requestWakeLock() {
-      try {
-        if ('wakeLock' in navigator) {
-          wakeLock = await navigator.wakeLock.request('screen');
-          updateWakeLockUI(true);
-          wakeLock.addEventListener('release', () => updateWakeLockUI(false));
-        }
-      } catch (e) {
-        updateWakeLockUI(false);
-      }
-    }
-
-    async function releaseWakeLock() {
-      try {
-        if (wakeLock) {
-          await wakeLock.release();
-          wakeLock = null;
-        }
-      } catch (e) {}
-      updateWakeLockUI(false);
-    }
-
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && activeWorkout) requestWakeLock();
-    });
-
     /* =========================================================================
-       6. PASS-VY & DAGSFORM-REGLAGE
+       7. FLIK 1: PASS, DAGSFORM & GRUNDLUTNING
        ========================================================================= */
     function setSpeedOffset(offset) {
       baseSpeedOffset = offset;
       const badge = document.getElementById('dagsform-badge');
-      const hint = document.getElementById('dagsform-hint');
 
       document.querySelectorAll('.dagsform-btn').forEach((btn) => {
         const val = parseFloat(btn.dataset.offset);
@@ -1004,12 +1246,12 @@
         '1': 'Toppform (+1,0 km/h)',
       };
       badge.textContent = labels[String(offset)] || formatSignedNum(offset, 'km/h');
-      hint.textContent = offset < 0
-        ? 'Skonsamt läge aktiverat för bättre återhämtning.'
-        : offset > 0
-          ? 'Högre tryck i intervallerna. Lutningen per block behålls.'
-          : 'Justerar hastigheten i alla pass direkt. Lutningen per block behålls oförändrad.';
+      renderWorkoutList();
+    }
 
+    function adjustBaseIncline(delta) {
+      baseInclineOffset = Math.max(0, Math.min(10, Math.round((baseInclineOffset + delta) * 2) / 2));
+      document.getElementById('base-incline-display').textContent = `${formatInclineNum(baseInclineOffset)} %`;
       renderWorkoutList();
     }
 
@@ -1032,13 +1274,13 @@
 
         const inclineBadge = hasIncline
           ? `<span class="text-[10px] font-black px-2 py-0.5 rounded-md border bg-amber-500/20 text-amber-300 border-amber-500/40 tabular-nums">Max ${formatInclineNum(incRange.max)} %</span>`
-          : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-md border bg-appsurface text-slate-400 border-slate-700 tabular-nums">0,0 %</span>`;
+          : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-md border bg-appbg text-slate-400 border-slate-700 tabular-nums">0,0 %</span>`;
 
         const blocksHtml = isExpanded
-          ? `<div class="mt-1 pt-2.5 border-t border-slate-800 space-y-1.5">
+          ? `<div class="mt-1 pt-2.5 border-t border-slate-700/70 space-y-1.5">
               ${w.segments.map((seg) => {
                 const theme = getPhaseTheme(seg.phase);
-                const inc = typeof seg.incline === 'number' ? seg.incline : 0;
+                const inc = Math.max(0, Math.min(15, (typeof seg.incline === 'number' ? seg.incline : 0) + baseInclineOffset));
                 return `
                   <div class="flex items-center justify-between text-[11px] gap-2 py-1.5 px-2 rounded-lg bg-appbg/90">
                     <div class="flex items-center gap-2 min-w-0">
@@ -1057,7 +1299,7 @@
           : '';
 
         return `
-          <div class="bg-appcard border ${hasIncline ? 'border-amber-500/35' : 'border-slate-800'} rounded-2xl p-3.5 shadow-md flex flex-col gap-2.5">
+          <div class="bg-appcard border ${hasIncline ? 'border-amber-500/35' : 'border-slate-700/80'} rounded-2xl p-3.5 shadow-md flex flex-col gap-2.5">
             <div class="flex items-start justify-between gap-2">
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5 flex-wrap">
@@ -1065,7 +1307,7 @@
                   <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md border ${w.tagColor || 'bg-purple-500/20 text-purple-300 border-purple-500/35'}">${w.tag || 'Eget pass'}</span>
                   ${inclineBadge}
                 </div>
-                <p class="text-xs text-slate-400 mt-1 leading-relaxed">${w.description}</p>
+                <p class="text-xs text-slate-300/80 mt-1 leading-relaxed">${w.description}</p>
               </div>
               <div class="text-right shrink-0">
                 <div class="text-sm font-black text-white tabular-nums">${totalMin} min</div>
@@ -1076,11 +1318,11 @@
             ${blocksHtml}
 
             <div class="flex items-center gap-2">
-              <button type="button" onclick="startWorkoutById('${w.id}')" class="flex-1 h-11 rounded-xl bg-white hover:bg-slate-100 text-slate-950 font-black text-sm flex items-center justify-center gap-1.5 active:scale-[0.98] transition">
+              <button type="button" onclick="startWorkoutById('${w.id}')" class="flex-1 h-11 rounded-xl bg-orange-500 hover:bg-orange-400 text-slate-950 font-black text-sm flex items-center justify-center gap-1.5 active:scale-[0.98] transition shadow">
                 <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
                 Starta pass
               </button>
-              <button type="button" onclick="toggleBlockPreview('${w.id}')" class="h-11 px-3 rounded-xl bg-appsurface border border-slate-700 text-xs font-bold text-slate-200 active:scale-95 transition whitespace-nowrap">
+              <button type="button" onclick="toggleBlockPreview('${w.id}')" class="h-11 px-3 rounded-xl bg-appbg border border-slate-700 text-xs font-bold text-slate-200 active:scale-95 transition whitespace-nowrap">
                 ${isExpanded ? 'Dölj block' : `Block (${w.segments.length})`}
               </button>
             </div>
@@ -1090,7 +1332,7 @@
     }
 
     /* =========================================================================
-       7. BLOCKBASERAD PASSBYGGARE (FLIK 2)
+       8. FLIK 2: PASSBYGGARE
        ========================================================================= */
     function openNewInBuilder() {
       resetBuilderForm();
@@ -1105,7 +1347,7 @@
       document.getElementById('builder-saved-msg').classList.add('hidden');
       builderBlocks = [
         { label: 'Uppvärmning', phase: 'warmup', mins: 3, secs: 0, speed: 9.0, incline: 0.0 },
-        { label: 'Intervall 1', phase: 'work', mins: 1, secs: 0, speed: 12.5, incline: 2.0 },
+        { label: 'Intervall 1', phase: 'work', mins: 1, secs: 0, speed: 12.5, incline: 0.0 },
         { label: 'Aktiv vila 1', phase: 'rest', mins: 1, secs: 0, speed: 8.0, incline: 0.0 },
         { label: 'Nedvarvning', phase: 'cooldown', mins: 3, secs: 0, speed: 7.5, incline: 0.0 },
       ];
@@ -1195,15 +1437,15 @@
       container.innerHTML = builderBlocks.map((b, idx) => {
         const theme = getPhaseTheme(b.phase);
         return `
-          <div class="bg-appbg border border-slate-800 rounded-2xl p-3 space-y-2.5">
+          <div class="bg-appbg border border-slate-700/80 rounded-2xl p-3 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2 flex-1 min-w-0">
                 <span class="w-2.5 h-2.5 rounded-full shrink-0 ${theme.dot}"></span>
                 <input type="text" value="${b.label.replace(/"/g, '&quot;')}" oninput="updateBuilderField(${idx}, 'label', this.value)" placeholder="Blocknamn" class="w-full bg-appcard border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-orange-500" />
               </div>
               <div class="flex items-center gap-1 shrink-0">
-                <button type="button" onclick="duplicateBuilderBlock(${idx})" class="px-2 py-1.5 rounded-lg bg-appsurface text-[10px] font-bold text-slate-300 active:scale-95">Duplicera</button>
-                <button type="button" onclick="removeBuilderBlock(${idx})" ${builderBlocks.length <= 1 ? 'disabled' : ''} class="w-7 h-7 rounded-lg bg-red-500/10 text-red-400 flex items-center justify-center disabled:opacity-30 active:scale-95">
+                <button type="button" onclick="duplicateBuilderBlock(${idx})" class="px-2 py-1.5 rounded-lg bg-appcard border border-slate-700 text-[10px] font-bold text-slate-300 active:scale-95">Duplicera</button>
+                <button type="button" onclick="removeBuilderBlock(${idx})" ${builderBlocks.length <= 1 ? 'disabled' : ''} class="w-7 h-7 rounded-lg bg-red-500/15 text-red-400 flex items-center justify-center disabled:opacity-30 active:scale-95">
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
               </div>
@@ -1237,9 +1479,9 @@
               <div>
                 <label class="block text-[10px] font-bold text-amber-300 mb-1">Lutning (0–15 %)</label>
                 <div class="flex items-center gap-1">
-                  <button type="button" onclick="stepBuilderIncline(${idx}, -0.5)" class="w-8 h-8 rounded-lg bg-appsurface border border-slate-700 text-xs font-black text-white active:scale-95">-</button>
+                  <button type="button" onclick="stepBuilderIncline(${idx}, -0.5)" class="w-8 h-8 rounded-lg bg-appcard border border-slate-700 text-xs font-black text-white active:scale-95">-</button>
                   <input type="number" min="0" max="15" step="0.5" value="${b.incline}" onchange="updateBuilderField(${idx}, 'incline', this.value); renderBuilderBlocks();" class="w-full bg-appcard border border-slate-700 rounded-lg px-1.5 py-1.5 text-center text-xs font-bold text-amber-300 tabular-nums focus:outline-none focus:border-amber-400" />
-                  <button type="button" onclick="stepBuilderIncline(${idx}, 0.5)" class="w-8 h-8 rounded-lg bg-appsurface border border-slate-700 text-xs font-black text-white active:scale-95">+</button>
+                  <button type="button" onclick="stepBuilderIncline(${idx}, 0.5)" class="w-8 h-8 rounded-lg bg-appcard border border-slate-700 text-xs font-black text-white active:scale-95">+</button>
                 </div>
               </div>
             </div>
@@ -1310,25 +1552,25 @@
       const container = document.getElementById('builder-saved-list');
       const list = loadCustomWorkouts();
       if (list.length === 0) {
-        container.innerHTML = `<div class="bg-appcard border border-slate-800 rounded-2xl p-4 text-center text-xs text-slate-400">Inga egna sparade pass än. Skapa ditt första ovan!</div>`;
+        container.innerHTML = `<div class="bg-appcard border border-slate-700/80 rounded-2xl p-4 text-center text-xs text-slate-400">Inga egna sparade pass än. Skapa ditt första ovan!</div>`;
         return;
       }
       container.innerHTML = list.map((w) => `
-        <div class="bg-appcard border border-slate-800 rounded-2xl p-3 flex items-center justify-between gap-2">
+        <div class="bg-appcard border border-slate-700/80 rounded-2xl p-3 flex items-center justify-between gap-2">
           <div class="min-w-0">
             <div class="text-sm font-black text-white truncate">${w.title}</div>
             <div class="text-[11px] text-slate-400 truncate">${w.description}</div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" onclick="editCustomWorkout('${w.id}')" class="px-2.5 py-1.5 rounded-lg bg-appsurface border border-slate-700 text-[11px] font-bold text-slate-200 active:scale-95">Ändra</button>
-            <button type="button" onclick="deleteCustomWorkout('${w.id}')" class="px-2.5 py-1.5 rounded-lg bg-red-500/10 border border-red-500/25 text-[11px] font-bold text-red-400 active:scale-95">Ta bort</button>
+            <button type="button" onclick="editCustomWorkout('${w.id}')" class="px-2.5 py-1.5 rounded-lg bg-appbg border border-slate-700 text-[11px] font-bold text-slate-200 active:scale-95">Ändra</button>
+            <button type="button" onclick="deleteCustomWorkout('${w.id}')" class="px-2.5 py-1.5 rounded-lg bg-red-500/15 border border-red-500/30 text-[11px] font-bold text-red-400 active:scale-95">Ta bort</button>
           </div>
         </div>
       `).join('');
     }
 
     /* =========================================================================
-       8. GARMIN-HISTORIK (UTÖKADE FÄLT + GRACEFUL FALLBACK)
+       9. FLIK 3: GARMIN-HISTORIK (UTÖKADE FÄLT + GRACEFUL FALLBACK)
        ========================================================================= */
     async function fetchGarminData(showFeedback = false) {
       const statusEl = document.getElementById('garmin-updated-at');
@@ -1356,7 +1598,7 @@
           if (!parsed || !Array.isArray(parsed.sessions)) throw new Error('Saknar sessions-lista');
           applyGarminData(parsed, 'Lokal fil');
         } catch (err) {
-          document.getElementById('garmin-updated-at').textContent = 'Kunde inte läsa JSON-filen (kontrollera formatet).';
+          document.getElementById('garmin-updated-at').textContent = 'Kunde inte läsa JSON-filen.';
         }
       };
       reader.readAsText(file, 'UTF-8');
@@ -1382,7 +1624,10 @@
     function buildPulszonerHtml(pulszoner) {
       if (!pulszoner || typeof pulszoner !== 'object') return '';
       const keys = ['Z1', 'Z2', 'Z3', 'Z4', 'Z5'];
-      const entries = keys.map((k) => ({ key: k, time: pulszoner[k] || '00:00', sec: parseMmSsToSec(pulszoner[k]) }));
+      const entries = keys.map((k) => {
+        const sec = parseZoneToSec(pulszoner[k]);
+        return { key: k, sec, formatted: formatTime(sec) };
+      });
       const totalSec = entries.reduce((sum, e) => sum + e.sec, 0);
       if (totalSec <= 0) return '';
 
@@ -1390,7 +1635,7 @@
         .filter((e) => e.sec > 0)
         .map((e) => {
           const pct = Math.max(2, (e.sec / totalSec) * 100);
-          return `<div class="${ZONE_STYLES[e.key].bar} h-full" style="width:${pct.toFixed(1)}%" title="${e.key}: ${e.time}"></div>`;
+          return `<div class="${ZONE_STYLES[e.key].bar} h-full" style="width:${pct.toFixed(1)}%" title="${e.key}: ${e.formatted}"></div>`;
         })
         .join('');
 
@@ -1398,17 +1643,15 @@
         .map((e) => `
           <div class="flex flex-col items-center py-1 px-1 rounded-lg border ${ZONE_STYLES[e.key].badge} tabular-nums">
             <span class="text-[9px] font-black">${e.key}</span>
-            <span class="text-[10px] font-bold leading-tight">${e.time}</span>
+            <span class="text-[10px] font-bold leading-tight">${e.formatted}</span>
           </div>
         `)
         .join('');
 
       return `
         <div class="space-y-1.5 pt-1">
-          <div class="flex items-center justify-between">
-            <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Pulszoner (Z1–Z5)</span>
-          </div>
-          <div class="w-full h-2 rounded-full overflow-hidden flex bg-appsurface">${barSegments}</div>
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Pulszoner (Z1–Z5)</div>
+          <div class="w-full h-2 rounded-full overflow-hidden flex bg-appbg">${barSegments}</div>
           <div class="grid grid-cols-5 gap-1">${badges}</div>
         </div>
       `;
@@ -1417,21 +1660,19 @@
     function buildExtendedChipsHtml(s) {
       const blocks = [];
 
-      // Träningseffekt
       const teParts = [];
       if (hasValue(s.Aerob_TE)) teParts.push(`Aerob <strong class="text-emerald-300">${fmtNum(s.Aerob_TE, 1)}</strong>`);
       if (hasValue(s.Anaerob_TE)) teParts.push(`Anaerob <strong class="text-orange-300">${fmtNum(s.Anaerob_TE, 1)}</strong>`);
       if (hasValue(s.Traning_Load)) teParts.push(`Load <strong class="text-white">${s.Traning_Load}</strong>`);
       if (teParts.length) {
         blocks.push(`
-          <div class="bg-appbg/90 border border-slate-800 rounded-xl px-2.5 py-2">
-            <div class="text-[9px] font-extrabold uppercase tracking-wider text-slate-500 mb-0.5">Träningseffekt</div>
-            <div class="text-[11px] text-slate-300 tabular-nums flex flex-wrap gap-x-2.5 gap-y-0.5">${teParts.join('')}</div>
+          <div class="bg-appbg/90 border border-slate-700/70 rounded-xl px-2.5 py-2">
+            <div class="text-[9px] font-extrabold uppercase tracking-wider text-slate-400 mb-0.5">Träningseffekt</div>
+            <div class="text-[11px] text-slate-200 tabular-nums flex flex-wrap gap-x-2.5 gap-y-0.5">${teParts.join('')}</div>
           </div>
         `);
       }
 
-      // Löpteknik
       const techParts = [];
       if (hasValue(s.Medelkadens)) {
         const maxK = hasValue(s.Maxkadens) ? ` / ${s.Maxkadens}` : '';
@@ -1441,26 +1682,24 @@
       if (hasValue(s.Maxfart_kmh)) techParts.push(`Maxfart <strong class="text-orange-300">${fmtNum(s.Maxfart_kmh, 1)}</strong> km/h`);
       if (techParts.length) {
         blocks.push(`
-          <div class="bg-appbg/90 border border-slate-800 rounded-xl px-2.5 py-2">
-            <div class="text-[9px] font-extrabold uppercase tracking-wider text-slate-500 mb-0.5">Löpteknik</div>
-            <div class="text-[11px] text-slate-300 tabular-nums flex flex-wrap gap-x-2.5 gap-y-0.5">${techParts.join('')}</div>
+          <div class="bg-appbg/90 border border-slate-700/70 rounded-xl px-2.5 py-2">
+            <div class="text-[9px] font-extrabold uppercase tracking-wider text-slate-400 mb-0.5">Löpteknik</div>
+            <div class="text-[11px] text-slate-200 tabular-nums flex flex-wrap gap-x-2.5 gap-y-0.5">${techParts.join('')}</div>
           </div>
         `);
       }
 
-      // Kropp & återhämtning
       const bodyParts = [];
       if (hasValue(s.Body_Battery_diff)) {
         const bbVal = Number(s.Body_Battery_diff);
-        const bbSign = bbVal > 0 ? `+${bbVal}` : `${bbVal}`;
-        bodyParts.push(`Body Battery <strong class="text-sky-300">${bbSign}</strong>`);
+        bodyParts.push(`Body Battery <strong class="text-sky-300">${bbVal > 0 ? `+${bbVal}` : bbVal}</strong>`);
       }
       if (hasValue(s.Vatskeforlust_ml)) bodyParts.push(`Vätskeförlust <strong class="text-cyan-300">${s.Vatskeforlust_ml} ml</strong>`);
       if (bodyParts.length) {
         blocks.push(`
-          <div class="bg-appbg/90 border border-slate-800 rounded-xl px-2.5 py-2">
-            <div class="text-[9px] font-extrabold uppercase tracking-wider text-slate-500 mb-0.5">Kropp &amp; återhämtning</div>
-            <div class="text-[11px] text-slate-300 tabular-nums flex flex-wrap gap-x-2.5 gap-y-0.5">${bodyParts.join('')}</div>
+          <div class="bg-appbg/90 border border-slate-700/70 rounded-xl px-2.5 py-2">
+            <div class="text-[9px] font-extrabold uppercase tracking-wider text-slate-400 mb-0.5">Kropp &amp; återhämtning</div>
+            <div class="text-[11px] text-slate-200 tabular-nums flex flex-wrap gap-x-2.5 gap-y-0.5">${bodyParts.join('')}</div>
           </div>
         `);
       }
@@ -1472,25 +1711,27 @@
       if (!Array.isArray(splits) || splits.length === 0) return '';
       const isOpen = expandedSplitsIndices.has(idx);
       const rows = isOpen
-        ? `<div class="mt-2 overflow-x-auto rounded-xl border border-slate-800 bg-appbg">
+        ? `<div class="mt-2 overflow-x-auto rounded-xl border border-slate-700/80 bg-appbg">
             <table class="w-full text-left text-[11px] tabular-nums">
-              <thead class="bg-appsurface/70 text-[10px] uppercase text-slate-400">
+              <thead class="bg-appcard text-[10px] uppercase text-slate-400">
                 <tr>
                   <th class="py-1.5 px-2 font-extrabold">Varv</th>
                   <th class="py-1.5 px-2 font-extrabold text-right">Km</th>
                   <th class="py-1.5 px-2 font-extrabold text-right">Tid</th>
                   <th class="py-1.5 px-2 font-extrabold text-right">Takt</th>
                   <th class="py-1.5 px-2 font-extrabold text-right">Puls</th>
+                  <th class="py-1.5 px-2 font-extrabold text-right">Max</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-slate-800/80 text-slate-200">
+              <tbody class="divide-y divide-slate-800 text-slate-200">
                 ${splits.map((sp) => `
                   <tr>
                     <td class="py-1.5 px-2 font-bold text-slate-300">#${sp.Varv ?? '–'}</td>
                     <td class="py-1.5 px-2 text-right">${hasValue(sp.Distans_km) ? fmtNum(sp.Distans_km, 2) : '–'}</td>
                     <td class="py-1.5 px-2 text-right">${sp.Tid || '–'}</td>
                     <td class="py-1.5 px-2 text-right font-bold text-orange-300">${sp.Takt || '–'}</td>
-                    <td class="py-1.5 px-2 text-right font-bold text-emerald-300">${sp.Medelpuls || '–'}</td>
+                    <td class="py-1.5 px-2 text-right font-bold text-emerald-300">${hasValue(sp.Medelpuls) ? sp.Medelpuls : '–'}</td>
+                    <td class="py-1.5 px-2 text-right text-slate-400">${hasValue(sp.Maxpuls) ? sp.Maxpuls : '–'}</td>
                   </tr>
                 `).join('')}
               </tbody>
@@ -1500,7 +1741,7 @@
 
       return `
         <div>
-          <button type="button" onclick="toggleSplits(${idx})" class="w-full py-2 px-3 rounded-xl bg-appsurface/80 hover:bg-appsurface border border-slate-700/80 text-[11px] font-extrabold text-slate-200 flex items-center justify-between active:scale-[0.99] transition">
+          <button type="button" onclick="toggleSplits(${idx})" class="w-full py-2 px-3 rounded-xl bg-appbg hover:bg-slate-800 border border-slate-700 text-[11px] font-extrabold text-slate-200 flex items-center justify-between active:scale-[0.99] transition">
             <span>Splits (${splits.length} varv)</span>
             <svg class="w-3.5 h-3.5 transition-transform ${isOpen ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
           </button>
@@ -1546,18 +1787,13 @@
         const takt = s.Takt_klocka || '–';
         const tid = s.Tid || '–';
 
-        const zonesHtml = buildPulszonerHtml(s.Pulszoner);
-        const extendedHtml = buildExtendedChipsHtml(s);
-        const splitsHtml = buildSplitsHtml(s.Splits, idx);
-
         return `
-          <div class="bg-appcard border border-slate-800 rounded-2xl p-3.5 shadow-md space-y-2.5">
-            <!-- Rubrik & distans -->
+          <div class="bg-appcard border border-slate-700/80 rounded-2xl p-3.5 shadow-md space-y-2.5">
             <div class="flex items-start justify-between gap-2">
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="text-sm font-black text-white">${s.Datum || 'Okänt datum'}</span>
-                  <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-appsurface text-slate-300 border border-slate-700">${s.Typ || 'Löpband'}</span>
+                  <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-appbg text-slate-300 border border-slate-700">${s.Typ || 'Löpband'}</span>
                 </div>
                 <div class="text-[11px] text-slate-400 mt-0.5 truncate">${s.Namn || 'Löpbandspass'}${s.Start ? ` • ${s.Start.slice(11, 16)}` : ''}</div>
               </div>
@@ -1567,26 +1803,24 @@
               </div>
             </div>
 
-            <!-- Basvärden -->
-            <div class="grid grid-cols-3 gap-1.5 bg-appbg rounded-xl p-2 border border-slate-800/80 text-center tabular-nums">
+            <div class="grid grid-cols-3 gap-1.5 bg-appbg rounded-xl p-2 border border-slate-700/70 text-center tabular-nums">
               <div>
-                <div class="text-[9px] font-bold uppercase text-slate-500">Takt</div>
+                <div class="text-[9px] font-bold uppercase text-slate-400">Takt</div>
                 <div class="text-xs font-extrabold text-white">${takt}</div>
               </div>
               <div>
-                <div class="text-[9px] font-bold uppercase text-slate-500">Puls (M/Max)</div>
+                <div class="text-[9px] font-bold uppercase text-slate-400">Puls (M/Max)</div>
                 <div class="text-xs font-extrabold text-emerald-300">${avgHr} / ${maxHr}</div>
               </div>
               <div>
-                <div class="text-[9px] font-bold uppercase text-slate-500">Kcal</div>
+                <div class="text-[9px] font-bold uppercase text-slate-400">Kcal</div>
                 <div class="text-xs font-extrabold text-slate-200">${kcal}</div>
               </div>
             </div>
 
-            <!-- Utökade fält (visas bara om de finns) -->
-            ${zonesHtml}
-            ${extendedHtml}
-            ${splitsHtml}
+            ${buildPulszonerHtml(s.Pulszoner)}
+            ${buildExtendedChipsHtml(s)}
+            ${buildSplitsHtml(s.Splits, idx)}
 
             <button type="button" onclick="useGarminSessionInReport(${idx})" class="w-full h-10 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-xs font-extrabold text-emerald-300 flex items-center justify-center gap-1.5 active:scale-95 transition">
               Använd i rapport
@@ -1612,7 +1846,6 @@
       currentReport.maxHr = hasValue(s.Maxpuls) ? String(s.Maxpuls) : '';
       currentReport.kcal = hasValue(s.Kcal_klocka) ? String(s.Kcal_klocka) : '';
 
-      // Spara alla utökade fält till rapportgeneratorn
       currentReport.garminExtras = {
         Pulszoner: s.Pulszoner || null,
         Aerob_TE: s.Aerob_TE,
@@ -1633,7 +1866,7 @@
 
     function loadLatestGarminIntoReport() {
       if (!garminData || !garminData.sessions || garminData.sessions.length === 0) {
-        showReportToast('Ingen garmin_data.json inläst ännu – öppna den under fliken Garmin.');
+        showReportToast('Ingen garmin_data.json inläst ännu – öppna fliken Garmin.');
         return;
       }
       useGarminSessionInReport(0);
@@ -1647,7 +1880,7 @@
     }
 
     /* =========================================================================
-       9. AKTIVT LÖPPASS (TIMERMOTOR + LIVE HASTIGHET & LUTNING)
+       10. AKTIVT LÖPPASS (TIMERMOTOR)
        ========================================================================= */
     function startWorkoutById(id) {
       const found = getAllWorkouts().find((w) => w.id === id);
@@ -1675,11 +1908,14 @@
       document.getElementById('view-active').classList.remove('hidden');
       document.getElementById('active-workout-title').textContent = workout.title;
 
+      enableBackProtection();
+      lockPortraitOrientation();
+      requestWakeLock();
       updatePauseButtonUI();
       updateLivePills();
       renderActiveSegmentStatic();
       updateTimerDisplays();
-      requestWakeLock();
+      saveActiveSessionToStorage();
       playPhaseChangeSignal(workout.segments[0].phase);
 
       if (timerRafId) cancelAnimationFrame(timerRafId);
@@ -1701,6 +1937,7 @@
       liveSpeedChanged = true;
       updateLivePills();
       renderActiveSegmentStatic();
+      saveActiveSessionToStorage();
       playTone(delta > 0 ? 780 : 520, 0.07, 'sine', 0.14);
     }
 
@@ -1715,6 +1952,7 @@
       recordObservedIncline(next);
       updateLivePills();
       renderActiveSegmentStatic();
+      saveActiveSessionToStorage();
       playTone(actualDelta > 0 ? 840 : 480, 0.07, 'triangle', 0.14);
     }
 
@@ -1750,7 +1988,7 @@
       recordObservedIncline(effIncline);
 
       const activeView = document.getElementById('view-active');
-      activeView.className = `h-dvh-safe w-full flex flex-col justify-between max-w-lg mx-auto px-3.5 py-2.5 overflow-hidden phase-transition ${theme.bg}`;
+      activeView.className = `min-h-dvh-safe w-full flex flex-col justify-between max-w-lg mx-auto safe-active overflow-y-auto phase-transition ${theme.bg}`;
 
       document.getElementById('active-block-counter').textContent = `Block ${currentSegmentIdx + 1} / ${activeWorkout.segments.length}`;
       document.getElementById('phase-badge').textContent = theme.badge;
@@ -1836,12 +2074,20 @@
             segmentElapsedMs = overflow;
             lastBeepSecond = null;
             renderActiveSegmentStatic();
+            saveActiveSessionToStorage();
             playPhaseChangeSignal(activeWorkout.segments[currentSegmentIdx].phase);
           } else {
             finishWorkoutToReport(false);
             return;
           }
         }
+
+        // Spara löpande var 2:a sekund till localStorage
+        if (now - lastAutosaveTs > 2000) {
+          lastAutosaveTs = now;
+          saveActiveSessionToStorage();
+        }
+
         updateTimerDisplays();
       } else {
         lastTickTime = now;
@@ -1852,7 +2098,14 @@
     function togglePause() {
       isPaused = !isPaused;
       lastTickTime = performance.now();
+      if (isPaused) {
+        releaseWakeLock();
+      } else {
+        initAudio();
+        requestWakeLock();
+      }
       updatePauseButtonUI();
+      saveActiveSessionToStorage();
     }
 
     function updatePauseButtonUI() {
@@ -1880,6 +2133,7 @@
       lastBeepSecond = null;
       renderActiveSegmentStatic();
       updateTimerDisplays();
+      saveActiveSessionToStorage();
     }
 
     function nextSegment() {
@@ -1890,6 +2144,7 @@
         lastBeepSecond = null;
         renderActiveSegmentStatic();
         updateTimerDisplays();
+        saveActiveSessionToStorage();
         playPhaseChangeSignal(activeWorkout.segments[currentSegmentIdx].phase);
       } else {
         finishWorkoutToReport(false);
@@ -1908,7 +2163,9 @@
       if (timerRafId) cancelAnimationFrame(timerRafId);
       timerRafId = null;
       activeWorkout = null;
+      clearActiveSessionStorage();
       releaseWakeLock();
+      unlockOrientation();
       document.getElementById('view-active').classList.add('hidden');
       document.getElementById('view-main').classList.remove('hidden');
     }
@@ -1945,7 +2202,7 @@
     }
 
     /* =========================================================================
-       10. RAPPORT TILL GEMINI (INKL. ALLA UTÖKADE GARMIN-FÄLT)
+       11. FLIK 4: RAPPORT TILL GEMINI
        ========================================================================= */
     function syncReportInputsFromState() {
       document.getElementById('rep-dist').value = currentReport.dist || '';
@@ -2019,7 +2276,6 @@
       if (liveParts.length) lines.push(`Live-justering: ${liveParts.join(', ')}`);
       if (currentReport.bodyFeel) lines.push(`Kroppskänsla: ${currentReport.bodyFeel}`);
 
-      // 1. Basvärden
       const baseMetrics = [];
       if (currentReport.dist) baseMetrics.push(`- Distans: ${currentReport.dist.replace('.', ',')} km`);
       if (currentReport.takt) baseMetrics.push(`- Takt: ${currentReport.takt} min/km`);
@@ -2033,26 +2289,23 @@
         lines.push('', 'Garmin-data & basvärden:', ...baseMetrics);
       }
 
-      // 2. Utökade Garmin-fält (om tillgängliga)
       const ex = currentReport.garminExtras;
       if (ex) {
-        // Pulszoner
         if (ex.Pulszoner && typeof ex.Pulszoner === 'object') {
           const zStr = ['Z1', 'Z2', 'Z3', 'Z4', 'Z5']
-            .filter((z) => ex.Pulszoner[z])
-            .map((z) => `${z}: ${ex.Pulszoner[z]}`)
+            .map((z) => ({ z, sec: parseZoneToSec(ex.Pulszoner[z]) }))
+            .filter((item) => item.sec > 0)
+            .map((item) => `${item.z}: ${formatTime(item.sec)}`)
             .join(' | ');
           if (zStr) lines.push('', `Pulszoner: ${zStr}`);
         }
 
-        // Träningseffekt
         const teLines = [];
         if (hasValue(ex.Aerob_TE)) teLines.push(`Aerob ${fmtNum(ex.Aerob_TE, 1)}`);
         if (hasValue(ex.Anaerob_TE)) teLines.push(`Anaerob ${fmtNum(ex.Anaerob_TE, 1)}`);
         if (hasValue(ex.Traning_Load)) teLines.push(`Belastning ${ex.Traning_Load}`);
         if (teLines.length) lines.push(`Träningseffekt: ${teLines.join(' • ')}`);
 
-        // Löpteknik
         const techLines = [];
         if (hasValue(ex.Medelkadens)) {
           const maxK = hasValue(ex.Maxkadens) ? ` (max ${ex.Maxkadens})` : '';
@@ -2062,7 +2315,6 @@
         if (hasValue(ex.Maxfart_kmh)) techLines.push(`Maxfart ${fmtNum(ex.Maxfart_kmh, 1)} km/h`);
         if (techLines.length) lines.push(`Löpteknik: ${techLines.join(' • ')}`);
 
-        // Kropp
         const bodyLines = [];
         if (hasValue(ex.Body_Battery_diff)) {
           const bb = Number(ex.Body_Battery_diff);
@@ -2071,7 +2323,6 @@
         if (hasValue(ex.Vatskeforlust_ml)) bodyLines.push(`Vätskeförlust ${ex.Vatskeforlust_ml} ml`);
         if (bodyLines.length) lines.push(`Kropp: ${bodyLines.join(' • ')}`);
 
-        // Splits
         if (Array.isArray(ex.Splits) && ex.Splits.length > 0) {
           lines.push('', 'Splits (varv/km):');
           ex.Splits.forEach((sp) => {
@@ -2125,7 +2376,7 @@
     }
 
     /* =========================================================================
-       11. INITIERING
+       12. INITIERING
        ========================================================================= */
     window.addEventListener('DOMContentLoaded', () => {
       updateSoundIcons();
@@ -2133,6 +2384,7 @@
       resetBuilderForm();
       switchTab('pass');
       fetchGarminData(false);
+      restoreActiveSessionIfAny();
     });
   </script>
 </body>
