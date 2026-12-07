@@ -908,9 +908,9 @@
     }
 
     function formatInclineSummary(minInc, maxInc) {
-      if (maxInc <= 0.01) return '0,0 % lutning';
-      if (Math.abs(minInc - maxInc) < 0.01) return `${formatInclineNum(maxInc)} % lutning`;
-      return `Lutning ${formatInclineNum(minInc)}–${formatInclineNum(maxInc)} %`;
+      if (maxInc <= 0.01) return '0,0 %';
+      if (Math.abs(minInc - maxInc) < 0.01) return `${formatInclineNum(maxInc)} %`;
+      return `${formatInclineNum(minInc)}–${formatInclineNum(maxInc)} %`;
     }
 
     function getPhaseTheme(phase) {
@@ -2066,6 +2066,7 @@
         Splits: Array.isArray(s.Splits) ? s.Splits : null,
       };
 
+      saveReportToStorage();
       switchTab('rapport');
       showReportToast(`Hämtade all Garmin-data från ${s.Datum}!`);
     }
@@ -2382,6 +2383,56 @@
       switchTab('pass');
     }
 
+    const LAST_REPORT_STORAGE_KEY = 'futsal_last_report_v1';
+
+    function saveReportToStorage() {
+      try {
+        localStorage.setItem(LAST_REPORT_STORAGE_KEY, JSON.stringify(currentReport));
+      } catch {}
+    }
+
+    function loadReportFromStorage() {
+      try {
+        const raw = localStorage.getItem(LAST_REPORT_STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          return { ...createEmptyReport(), ...parsed };
+        }
+      } catch {}
+      return null;
+    }
+
+    function formatWorkoutBlocksSummary(w) {
+      if (!w || !Array.isArray(w.segments) || w.segments.length === 0) return '';
+      return w.segments.map((seg) => {
+        const inc = getEffectiveIncline(seg, 0);
+        const spd = getEffectiveSpeed(seg.speed, 0);
+        const dur = formatTime(seg.duration);
+        return `${seg.label} ${dur} (${fmtNum(spd, 1)} km/h, ${formatInclineNum(inc)} %)`;
+      }).join(' → ');
+    }
+
+    function selectReportWorkout(workoutId) {
+      if (!workoutId) {
+        currentReport.workoutId = '';
+        currentReport.workoutTitle = 'Manuellt / Garmin-pass';
+        currentReport.inclineSummary = '0,0 %';
+        currentReport.workoutBlocksSummary = '';
+      } else {
+        const w = getAllWorkouts().find((item) => item.id === workoutId);
+        if (w) {
+          const range = getWorkoutInclineRange(w);
+          currentReport.workoutId = w.id;
+          currentReport.workoutTitle = w.title;
+          currentReport.inclineSummary = formatInclineSummary(range.min, range.max);
+          currentReport.workoutBlocksSummary = formatWorkoutBlocksSummary(w);
+        }
+      }
+      saveReportToStorage();
+      renderReportView();
+    }
+
     function finishWorkoutToReport(endedEarly) {
       closeCancelModal();
       const dt = formatSwedishDateTime(new Date());
@@ -2392,7 +2443,9 @@
         ...createEmptyReport(),
         dateStr: dt.dateStr,
         timeStr: dt.timeStr,
+        workoutId: activeWorkout.id || '',
         workoutTitle: activeWorkout.title,
+        workoutBlocksSummary: formatWorkoutBlocksSummary(activeWorkout),
         completedTime: formatTime(completedSec),
         inclineSummary: formatInclineSummary(observedMinIncline, observedMaxIncline),
         dayFormOffset: baseSpeedOffset,
@@ -2401,6 +2454,7 @@
         liveSpeedChanged,
         liveInclineChanged,
       };
+      saveReportToStorage();
 
       playFinishFanfare();
       stopWorkoutEngine();
@@ -2430,7 +2484,25 @@
         liveParts.push(`Lutning ${formatSignedNum(currentReport.liveInclineOffset, '%')}`);
       }
 
+      const allWorkouts = getAllWorkouts();
+      const matchedWorkout = allWorkouts.find((w) => w.id === currentReport.workoutId || w.title === currentReport.workoutTitle);
+      const selectedId = matchedWorkout ? matchedWorkout.id : '';
+      const workoutOptions = [
+        `<option value="">Manuellt / Garmin-pass</option>`,
+        ...allWorkouts.map((w) => {
+          const r = getWorkoutInclineRange(w);
+          const incLabel = r.max > 0.01 ? ` (${formatInclineSummary(r.min, r.max)})` : '';
+          return `<option value="${w.id}" ${w.id === selectedId ? 'selected' : ''}>${w.title}${incLabel}</option>`;
+        }),
+      ].join('');
+
       document.getElementById('report-auto-card').innerHTML = `
+        <div class="pb-2 mb-1 border-b border-slate-700/70">
+          <label for="rep-workout-select" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Valt pass (fyller i lutning &amp; upplägg)</label>
+          <select id="rep-workout-select" onchange="selectReportWorkout(this.value)" class="w-full bg-appbg border border-slate-700 rounded-xl px-3 py-2 text-xs font-extrabold text-white focus:outline-none focus:border-orange-500">
+            ${workoutOptions}
+          </select>
+        </div>
         <div class="flex justify-between gap-2"><span class="text-slate-400">Datum &amp; tid:</span><strong class="text-white">${currentReport.dateStr} kl. ${currentReport.timeStr}</strong></div>
         <div class="flex justify-between gap-2"><span class="text-slate-400">Pass:</span><strong class="text-white">${currentReport.workoutTitle}</strong></div>
         <div class="flex justify-between gap-2"><span class="text-slate-400">Tid:</span><strong class="text-white tabular-nums">${currentReport.completedTime || 'Ej angiven'}</strong></div>
@@ -2470,6 +2542,9 @@
       ];
       if (currentReport.completedTime) lines.push(`Tid: ${currentReport.completedTime}`);
       lines.push(`Lutning: ${currentReport.inclineSummary}`);
+      if (currentReport.workoutBlocksSummary) {
+        lines.push(`Passupplägg: ${currentReport.workoutBlocksSummary}`);
+      }
       lines.push(`Dagsform-reglage: ${formatSignedNum(currentReport.dayFormOffset, 'km/h')}`);
 
       const liveParts = [];
@@ -2585,6 +2660,8 @@
        12. INITIERING
        ========================================================================= */
     window.addEventListener('DOMContentLoaded', () => {
+      const savedReport = loadReportFromStorage();
+      if (savedReport) currentReport = savedReport;
       updateSoundIcons();
       setSpeedOffset(0);
       resetBuilderForm();
