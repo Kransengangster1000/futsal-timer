@@ -1,0 +1,50 @@
+name: Synka Garmin-data
+
+on:
+  schedule:
+    # Kör varje kväll kl 21:00 UTC (22:00 vintertid / 23:00 sommartid i Sverige)
+    - cron: "0 21 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Hämta repo
+        uses: actions/checkout@v4
+
+      - name: Installera Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Installera beroenden
+        run: pip install --upgrade garminconnect requests
+
+      - name: Hämta löpbandspass från Garmin Connect
+        env:
+          GARMIN_EMAIL: ${{ secrets.GARMIN_EMAIL }}
+          GARMIN_PASSWORD: ${{ secrets.GARMIN_PASSWORD }}
+          GARMIN_TOKENS_B64: ${{ secrets.GARMIN_TOKENS_B64 }}
+          TZ: Europe/Stockholm
+        run: |
+          if [ -z "$GARMIN_TOKENS_B64" ] && { [ -z "$GARMIN_EMAIL" ] || [ -z "$GARMIN_PASSWORD" ]; }; then
+            echo "::error::Lägg in GARMIN_EMAIL och GARMIN_PASSWORD (eller GARMIN_TOKENS_B64) under Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+          python fetch_garmin.py --output garmin_data.json --csv /tmp/garmin_senaste.csv --no-upload
+
+      - name: Committa och pusha om garmin_data.json ändrats
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet garmin_data.json; then
+            echo "Inga nya pass att uppdatera."
+          else
+            git add garmin_data.json
+            git commit -m "Uppdatera garmin_data.json ($(date '+%Y-%m-%d %H:%M'))"
+            git push
+          fi
