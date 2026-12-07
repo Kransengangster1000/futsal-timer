@@ -404,6 +404,9 @@
       <!-- Sammanfattning av valt pass -->
       <div id="report-auto-card" class="bg-appcard border border-slate-700/80 rounded-2xl p-3.5 text-xs text-slate-300 space-y-1.5"></div>
 
+      <!-- Block för block (lutning, fart & Garmin-puls) -->
+      <div id="report-blocks-card" class="hidden bg-appcard border border-slate-700/80 rounded-2xl p-3.5 space-y-2"></div>
+
       <!-- Kroppskänsla -->
       <div>
         <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-300 mb-2">Kroppskänsla</h3>
@@ -2064,6 +2067,7 @@
         Body_Battery_diff: s.Body_Battery_diff,
         Vatskeforlust_ml: s.Vatskeforlust_ml,
         Splits: Array.isArray(s.Splits) ? s.Splits : null,
+        HR_serie: Array.isArray(s.HR_serie) ? s.HR_serie : null,
       };
 
       saveReportToStorage();
@@ -2475,6 +2479,95 @@
       document.getElementById('copy-confirmation').classList.add('hidden');
     }
 
+    function computeReportBlocks(workout, hrSerie) {
+      if (!workout || !Array.isArray(workout.segments) || workout.segments.length === 0) return [];
+      const points = Array.isArray(hrSerie) ? hrSerie : [];
+      const speedOff = (currentReport.dayFormOffset || 0) + (currentReport.liveSpeedOffset || 0);
+      const incOff = currentReport.liveInclineOffset || 0;
+      let cursor = 0;
+
+      return workout.segments.map((seg) => {
+        const startSec = cursor;
+        const endSec = cursor + seg.duration;
+        cursor = endSec;
+
+        const speed = Math.max(1.0, Math.min(20.0, seg.speed + speedOff));
+        const baseInc = (typeof seg.incline === 'number' ? seg.incline : 0) + baseInclineOffset;
+        const incline = Math.max(0, Math.min(15, baseInc + incOff));
+
+        const blockHrs = [];
+        for (let i = 0; i < points.length; i++) {
+          const p = points[i];
+          if (Array.isArray(p) && p.length >= 2 && p[0] >= startSec && p[0] < endSec && p[1] > 0) {
+            blockHrs.push(p[1]);
+          }
+        }
+        const avgHr = blockHrs.length ? Math.round(blockHrs.reduce((a, b) => a + b, 0) / blockHrs.length) : null;
+        const maxHr = blockHrs.length ? Math.max(...blockHrs) : null;
+
+        return {
+          label: seg.label,
+          phase: seg.phase,
+          startSec,
+          endSec,
+          duration: seg.duration,
+          speed,
+          incline,
+          avgHr,
+          maxHr,
+        };
+      });
+    }
+
+    function renderReportBlocksCard(workout) {
+      const card = document.getElementById('report-blocks-card');
+      if (!card) return;
+      const hrSerie = currentReport.garminExtras && currentReport.garminExtras.HR_serie;
+      const blocks = computeReportBlocks(workout, hrSerie);
+      if (!blocks.length) {
+        card.classList.add('hidden');
+        card.innerHTML = '';
+        return;
+      }
+
+      const hasHr = blocks.some((b) => b.avgHr !== null);
+      const rows = blocks.map((b) => {
+        const isWork = b.phase === 'work';
+        const hrText = b.avgHr !== null ? `${b.avgHr} / ${b.maxHr}` : '–';
+        return `
+          <tr class="${isWork ? 'bg-orange-500/10' : ''}">
+            <td class="py-1.5 px-2 font-bold ${isWork ? 'text-orange-300' : 'text-slate-200'}">${b.label}</td>
+            <td class="py-1.5 px-1.5 text-right text-slate-400">${formatTime(b.startSec)}–${formatTime(b.endSec)}</td>
+            <td class="py-1.5 px-1.5 text-right font-bold text-white">${fmtNum(b.speed, 1)}</td>
+            <td class="py-1.5 px-1.5 text-right font-bold text-amber-300">${formatInclineNum(b.incline)} %</td>
+            <td class="py-1.5 px-2 text-right font-bold text-emerald-300">${hrText}</td>
+          </tr>
+        `;
+      }).join('');
+
+      card.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-300">Block för block (lutning &amp; puls)</h3>
+          <span class="text-[10px] font-bold ${hasHr ? 'text-emerald-300' : 'text-slate-400'}">${hasHr ? 'Garmin-puls matchad' : 'Synka Garmin för block-puls'}</span>
+        </div>
+        <div class="overflow-x-auto rounded-xl border border-slate-700/80 bg-appbg">
+          <table class="w-full text-left text-[11px] tabular-nums">
+            <thead class="bg-appcard text-[10px] uppercase text-slate-400">
+              <tr>
+                <th class="py-1.5 px-2 font-extrabold">Block</th>
+                <th class="py-1.5 px-1.5 font-extrabold text-right">Tid</th>
+                <th class="py-1.5 px-1.5 font-extrabold text-right">km/h</th>
+                <th class="py-1.5 px-1.5 font-extrabold text-right">Lutning</th>
+                <th class="py-1.5 px-2 font-extrabold text-right">Puls M/Max</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800">${rows}</tbody>
+          </table>
+        </div>
+      `;
+      card.classList.remove('hidden');
+    }
+
     function renderReportView() {
       const liveParts = [];
       if (currentReport.liveSpeedChanged || Math.abs(currentReport.liveSpeedOffset) > 0.01) {
@@ -2511,6 +2604,8 @@
         ${liveParts.length ? `<div class="flex justify-between gap-2"><span class="text-slate-400">Live-justering:</span><strong class="text-slate-200">${liveParts.join(' • ')}</strong></div>` : ''}
       `;
 
+      renderReportBlocksCard(matchedWorkout);
+
       document.getElementById('pills-body').innerHTML = BODY_FEEL_OPTIONS.map((opt) => {
         const active = currentReport.bodyFeel === opt;
         return `<button type="button" onclick="selectBodyFeel('${opt}')" class="py-2.5 px-2 rounded-xl text-xs font-extrabold border text-center transition active:scale-95 ${
@@ -2542,9 +2637,6 @@
       ];
       if (currentReport.completedTime) lines.push(`Tid: ${currentReport.completedTime}`);
       lines.push(`Lutning: ${currentReport.inclineSummary}`);
-      if (currentReport.workoutBlocksSummary) {
-        lines.push(`Passupplägg: ${currentReport.workoutBlocksSummary}`);
-      }
       lines.push(`Dagsform-reglage: ${formatSignedNum(currentReport.dayFormOffset, 'km/h')}`);
 
       const liveParts = [];
@@ -2568,6 +2660,17 @@
 
       if (baseMetrics.length) {
         lines.push('', 'Garmin-data & basvärden:', ...baseMetrics);
+      }
+
+      const matchedForBlocks = getAllWorkouts().find((w) => w.id === currentReport.workoutId || w.title === currentReport.workoutTitle);
+      const hrSerieForBlocks = currentReport.garminExtras && currentReport.garminExtras.HR_serie;
+      const blockBreakdown = computeReportBlocks(matchedForBlocks, hrSerieForBlocks);
+      if (blockBreakdown.length) {
+        lines.push('', 'Block för block (fart, lutning & Garmin-puls):');
+        blockBreakdown.forEach((b) => {
+          const hrPart = b.avgHr !== null ? ` • Puls ${b.avgHr} / max ${b.maxHr} bpm` : '';
+          lines.push(`- ${b.label} (${formatTime(b.startSec)}–${formatTime(b.endSec)}): ${fmtNum(b.speed, 1)} km/h • Lutning ${formatInclineNum(b.incline)} %${hrPart}`);
+        });
       }
 
       const ex = currentReport.garminExtras;

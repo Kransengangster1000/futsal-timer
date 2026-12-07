@@ -200,6 +200,74 @@ def extrahera_splits(api: Garmin, activity_id: int) -> list[dict[str, Any]]:
     return splits
 
 
+def extrahera_hr_serie(api: Garmin, activity_id: int, step_sec: int = 5) -> list[list[int]]:
+    """
+    Hämtar pulskurva (sekund -> bpm) nedsamplad till var 5:e sekund: [[sek, bpm], ...]
+    så att index.html kan visa medel- och maxpuls per intervallblock.
+    """
+    try:
+        details = api.get_activity_details(activity_id)
+        if not isinstance(details, dict):
+            return []
+        descriptors = details.get("metricDescriptors") or []
+        rows = details.get("activityDetailMetrics") or []
+        if not descriptors or not rows:
+            return []
+
+        idx_map = {d.get("key"): d.get("metricsIndex") for d in descriptors if d.get("key") is not None}
+        hr_idx = idx_map.get("directHeartRate")
+        if hr_idx is None:
+            return []
+
+        time_key = None
+        for candidate in ("sumElapsedDuration", "sumDuration", "directTimestamp"):
+            if candidate in idx_map:
+                time_key = candidate
+                break
+        if time_key is None:
+            return []
+        t_idx = idx_map[time_key]
+
+        raw_points: list[tuple[float, int]] = []
+        t0: float | None = None
+        for row in rows:
+            metrics = row.get("metrics") if isinstance(row, dict) else None
+            if not metrics or hr_idx >= len(metrics) or t_idx >= len(metrics):
+                continue
+            hr_val = metrics[hr_idx]
+            t_val = metrics[t_idx]
+            if hr_val is None or t_val is None:
+                continue
+            hr_i = int(round(float(hr_val)))
+            if hr_i <= 0:
+                continue
+            t_f = float(t_val)
+            if time_key == "directTimestamp":
+                # Millisekunder -> sekunder
+                if t_f > 1e11:
+                    t_f /= 1000.0
+                if t0 is None:
+                    t0 = t_f
+                rel_s = max(0.0, t_f - t0)
+            else:
+                rel_s = max(0.0, t_f)
+            raw_points.append((rel_s, hr_i))
+
+        if not raw_points:
+            return []
+
+        # Nedsampla till jämna step_sec-intervall (medelvärde per bucket)
+        buckets: dict[int, list[int]] = {}
+        for rel_s, hr_i in raw_points:
+            b = int(rel_s // step_sec) * step_sec
+            buckets.setdefault(b, []).append(hr_i)
+
+        return [[b, int(round(sum(vals) / len(vals)))] for b, vals in sorted(buckets.items())]
+    except Exception as e:
+        print(f"  Kunde inte hämta pulskurva för {activity_id}: {e}")
+        return []
+
+
 def las_befintlig_cache(json_path: Path) -> dict[int, dict[str, Any]]:
     """Läser befintlig garmin_data.json för att slippa hämta splits/zoner igen för gamla pass."""
     cache: dict[int, dict[str, Any]] = {}
@@ -260,6 +328,14 @@ def hamta_lopbandspass(
             pulszoner = extrahera_pulszoner(api, akt, int(activity_id))
             splits = extrahera_splits(api, int(activity_id))
 
+        # Hämta pulskurva (för block-för-block-puls) för de 15 senaste passen
+        if cached and cached.get("HR_serie"):
+            hr_serie = cached["HR_serie"]
+        elif len(sessions) < 15 and activity_id is not None:
+            hr_serie = extrahera_hr_serie(api, int(activity_id))
+        else:
+            hr_serie = []
+
         sessions.append({
             "activity_id": activity_id,
             "Datum": datum_sv,
@@ -283,6 +359,7 @@ def hamta_lopbandspass(
             "Vatskeforlust_ml": rund_int(akt.get("waterEstimated")),
             "Pulszoner": pulszoner,
             "Splits": splits,
+            "HR_serie": hr_serie,
         })
 
     # Nyast först (index.html förväntar sig sessions[0] som senaste passet)
@@ -293,7 +370,7 @@ def hamta_lopbandspass(
 def spara_csv(sessions: list[dict[str, Any]], csv_path: Path) -> None:
     if not sessions:
         return
-    platta_falt = [k for k in sessions[0].keys() if k not in ("Pulszoner", "Splits")]
+    platta_falt = [k for k in sessions[0].keys() if k not in ("Pulszoner", "Splits", "HR_serie")]
     with csv_path.open("w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=platta_falt)
         writer.writeheader()
