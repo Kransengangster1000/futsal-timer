@@ -300,6 +300,38 @@
           </span>
         </div>
 
+        <div class="flex gap-2">
+          <button id="garmin-sync-btn" type="button" onclick="triggerGarminSync()" class="flex-1 h-11 rounded-xl bg-orange-500 hover:bg-orange-400 disabled:opacity-60 text-slate-950 font-black text-xs flex items-center justify-center gap-1.5 shadow-md active:scale-95 transition">
+            <svg id="garmin-sync-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3V10" />
+            </svg>
+            <span id="garmin-sync-label">Synka från Garmin nu</span>
+          </button>
+          <button type="button" onclick="toggleSyncSettings()" aria-label="Synk-inställningar" title="GitHub-token för direktsynk" class="w-11 h-11 rounded-xl bg-appbg hover:bg-slate-800 border border-slate-700 text-slate-300 flex items-center justify-center active:scale-95 transition shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          </button>
+        </div>
+
+        <div id="garmin-sync-status" class="hidden text-[11px] font-bold rounded-xl px-3 py-2 border"></div>
+
+        <div id="garmin-sync-settings" class="hidden bg-appbg border border-slate-700/80 rounded-xl p-3 space-y-2.5">
+          <div class="text-[11px] font-extrabold text-slate-200">Direktsynk via GitHub Actions</div>
+          <p class="text-[11px] text-slate-400 leading-relaxed">
+            Klistra in en GitHub Fine-grained token med <strong class="text-slate-200">Actions: Read &amp; write</strong> (sparas bara lokalt på denna enhet).
+          </p>
+          <input id="garmin-gh-token-input" type="password" placeholder="github_pat_..." autocomplete="off" class="w-full bg-appcard border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-orange-500" />
+          <div class="flex gap-2">
+            <button type="button" onclick="saveSyncToken()" class="flex-1 h-9 rounded-xl bg-emerald-500 text-slate-950 font-black text-xs active:scale-95 transition">Spara token</button>
+            <button type="button" onclick="clearSyncToken()" class="px-3 h-9 rounded-xl bg-appcard border border-slate-700 text-slate-300 font-bold text-xs active:scale-95 transition">Rensa</button>
+          </div>
+          <a href="https://github.com/Kransengangster1000/futsal-timer/actions/workflows/sync_garmin.yml" target="_blank" rel="noopener" class="block text-center text-[11px] font-bold text-orange-400 hover:text-orange-300 pt-0.5">
+            Eller starta manuellt på GitHub Actions →
+          </a>
+        </div>
+
         <div class="grid grid-cols-2 gap-2">
           <button type="button" onclick="fetchGarminData(true)" class="h-10 rounded-xl bg-appbg hover:bg-slate-800 border border-slate-700 text-xs font-extrabold text-white flex items-center justify-center gap-1.5 active:scale-95 transition">
             <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
@@ -327,7 +359,7 @@
           <h3 class="text-sm font-black">Ingen garmin_data.json hittades</h3>
         </div>
         <p class="text-xs text-slate-300 leading-relaxed">
-          Kör <code class="px-1.5 py-0.5 rounded bg-appbg text-amber-200 font-bold">fetch_garmin.py</code> i Pydroid 3 så laddas <code class="text-slate-200">garmin_data.json</code> upp automatiskt, eller öppna filen lokalt ovan.
+          Tryck på <strong class="text-orange-300">Synka från Garmin nu</strong> ovan, kör <code class="px-1.5 py-0.5 rounded bg-appbg text-amber-200 font-bold">fetch_garmin.py</code>, eller öppna filen lokalt.
         </p>
       </div>
 
@@ -1572,6 +1604,180 @@
     /* =========================================================================
        9. FLIK 3: GARMIN-HISTORIK (UTÖKADE FÄLT + GRACEFUL FALLBACK)
        ========================================================================= */
+    const GH_SYNC_REPO = 'Kransengangster1000/futsal-timer';
+    const GH_SYNC_WORKFLOW = 'sync_garmin.yml';
+    const GH_SYNC_BRANCH = 'main';
+    const GH_TOKEN_STORAGE_KEY = 'futsal_gh_sync_token';
+    let isSyncingGarmin = false;
+
+    function getSavedSyncToken() {
+      try { return (localStorage.getItem(GH_TOKEN_STORAGE_KEY) || '').trim(); }
+      catch { return ''; }
+    }
+
+    function setGarminSyncStatus(msg, tone = 'info', allowHtml = false) {
+      const el = document.getElementById('garmin-sync-status');
+      if (!el) return;
+      if (!msg) {
+        el.classList.add('hidden');
+        return;
+      }
+      const styles = {
+        info: 'bg-sky-500/15 text-sky-200 border-sky-500/35',
+        success: 'bg-emerald-500/15 text-emerald-200 border-emerald-500/35',
+        error: 'bg-red-500/15 text-red-200 border-red-500/35',
+      };
+      el.className = `text-[11px] font-bold rounded-xl px-3 py-2 border ${styles[tone] || styles.info}`;
+      if (allowHtml) el.innerHTML = msg;
+      else el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    function toggleSyncSettings(forceOpen = null) {
+      const panel = document.getElementById('garmin-sync-settings');
+      const input = document.getElementById('garmin-gh-token-input');
+      if (!panel) return;
+      const shouldOpen = forceOpen !== null ? forceOpen : panel.classList.contains('hidden');
+      panel.classList.toggle('hidden', !shouldOpen);
+      if (shouldOpen && input) {
+        input.value = getSavedSyncToken();
+      }
+    }
+
+    function saveSyncToken() {
+      const input = document.getElementById('garmin-gh-token-input');
+      const token = (input ? input.value : '').trim();
+      if (!token) {
+        setGarminSyncStatus('Klistra in en GitHub-token först.', 'error');
+        return;
+      }
+      try { localStorage.setItem(GH_TOKEN_STORAGE_KEY, token); } catch {}
+      toggleSyncSettings(false);
+      setGarminSyncStatus('Token sparad lokalt! Tryck på "Synka från Garmin nu".', 'success');
+    }
+
+    function clearSyncToken() {
+      try { localStorage.removeItem(GH_TOKEN_STORAGE_KEY); } catch {}
+      const input = document.getElementById('garmin-gh-token-input');
+      if (input) input.value = '';
+      setGarminSyncStatus('Token rensad från den här enheten.', 'info');
+    }
+
+    async function fetchGarminFromGitHubApi(token) {
+      const res = await fetch(`https://api.github.com/repos/${GH_SYNC_REPO}/contents/garmin_data.json?ref=${GH_SYNC_BRANCH}&t=${Date.now()}`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: 'application/vnd.github.raw',
+        },
+        cache: 'no-store',
+      });
+      if (!res.ok) throw new Error(`GitHub API HTTP ${res.status}`);
+      const data = await res.json();
+      if (!data || !Array.isArray(data.sessions)) throw new Error('Ogiltigt JSON-format');
+      applyGarminData(data, 'Direktsynk');
+    }
+
+    async function triggerGarminSync() {
+      if (isSyncingGarmin) return;
+      const token = getSavedSyncToken();
+      if (!token) {
+        toggleSyncSettings(true);
+        setGarminSyncStatus('Lägg in din GitHub-token en gång för att kunna synka direkt härifrån.', 'info');
+        return;
+      }
+
+      const btn = document.getElementById('garmin-sync-btn');
+      const label = document.getElementById('garmin-sync-label');
+      const icon = document.getElementById('garmin-sync-icon');
+      isSyncingGarmin = true;
+      if (btn) btn.disabled = true;
+      if (label) label.textContent = 'Synkar Garmin...';
+      if (icon) icon.classList.add('animate-spin');
+
+      const headers = {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2022-11-28',
+      };
+
+      try {
+        const startedAt = Date.now() - 5000;
+        setGarminSyncStatus('Startar synk mot Garmin Connect...', 'info');
+
+        const dispatchRes = await fetch(`https://api.github.com/repos/${GH_SYNC_REPO}/actions/workflows/${GH_SYNC_WORKFLOW}/dispatches`, {
+          method: 'POST',
+          headers: { ...headers, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ref: GH_SYNC_BRANCH }),
+        });
+
+        if (dispatchRes.status === 401) {
+          throw new Error('Ogiltig eller utgången GitHub-token (401). Öppna kugghjulet och spara en ny.');
+        }
+        if (dispatchRes.status === 403 || dispatchRes.status === 404) {
+          throw new Error(`Saknar behörighet (${dispatchRes.status}). Kontrollera att token har "Actions: Read and write" för ${GH_SYNC_REPO}.`);
+        }
+        if (!dispatchRes.ok) {
+          throw new Error(`Kunde inte starta synk (HTTP ${dispatchRes.status}).`);
+        }
+
+        setGarminSyncStatus('Synk startad! Hämtar nya pass från Garmin...', 'info');
+
+        let runId = null;
+        let runUrl = `https://github.com/${GH_SYNC_REPO}/actions/workflows/${GH_SYNC_WORKFLOW}`;
+
+        for (let attempt = 0; attempt < 30; attempt++) {
+          await new Promise((r) => setTimeout(r, 4000));
+          const runsRes = await fetch(`https://api.github.com/repos/${GH_SYNC_REPO}/actions/workflows/${GH_SYNC_WORKFLOW}/runs?per_page=3&t=${Date.now()}`, {
+            headers,
+            cache: 'no-store',
+          });
+          if (!runsRes.ok) continue;
+          const runsJson = await runsRes.json();
+          const runs = runsJson.workflow_runs || [];
+          const match = runId
+            ? runs.find((r) => r.id === runId)
+            : runs.find((r) => new Date(r.created_at).getTime() >= startedAt);
+
+          if (!match) continue;
+          runId = match.id;
+          runUrl = match.html_url || runUrl;
+
+          if (match.status === 'completed') {
+            if (match.conclusion === 'success') {
+              setGarminSyncStatus('Klart! Läser in uppdaterad Garmin-data...', 'success');
+              try {
+                await fetchGarminFromGitHubApi(token);
+              } catch {
+                await fetchGarminData(true);
+              }
+              setGarminSyncStatus('Synkad med Garmin Connect!', 'success');
+              return;
+            }
+            setGarminSyncStatus(
+              `Synken misslyckades (${match.conclusion}). <a href="${runUrl}" target="_blank" rel="noopener" class="underline">Visa logg på GitHub →</a>`,
+              'error',
+              true
+            );
+            return;
+          }
+          setGarminSyncStatus(`Synkar Garmin (${match.status === 'queued' ? 'i kö' : 'pågår'})...`, 'info');
+        }
+
+        setGarminSyncStatus(
+          `Synken tar lite extra tid. <a href="${runUrl}" target="_blank" rel="noopener" class="underline">Följ status på GitHub →</a>`,
+          'info',
+          true
+        );
+      } catch (err) {
+        setGarminSyncStatus(err.message || 'Något gick fel vid synk.', 'error');
+      } finally {
+        isSyncingGarmin = false;
+        if (btn) btn.disabled = false;
+        if (label) label.textContent = 'Synka från Garmin nu';
+        if (icon) icon.classList.remove('animate-spin');
+      }
+    }
+
     async function fetchGarminData(showFeedback = false) {
       const statusEl = document.getElementById('garmin-updated-at');
       if (showFeedback) statusEl.textContent = 'Hämtar garmin_data.json...';
