@@ -785,6 +785,7 @@
     let liveInclineOffset = 0;
     let observedMinIncline = 0;
     let observedMaxIncline = 0;
+    let blockActuals = [];
     let liveSpeedChanged = false;
     let liveInclineChanged = false;
 
@@ -993,6 +994,7 @@
           liveInclineOffset: liveInclineOffset,
           observedMinIncline: observedMinIncline,
           observedMaxIncline: observedMaxIncline,
+          blockActuals: blockActuals,
           liveSpeedChanged: liveSpeedChanged,
           liveInclineChanged: liveInclineChanged,
           totalElapsedSec: getWorkoutElapsedSec(),
@@ -1031,6 +1033,7 @@
         liveInclineOffset = typeof saved.liveInclineOffset === 'number' ? saved.liveInclineOffset : 0;
         observedMinIncline = typeof saved.observedMinIncline === 'number' ? saved.observedMinIncline : 0;
         observedMaxIncline = typeof saved.observedMaxIncline === 'number' ? saved.observedMaxIncline : 0;
+        blockActuals = Array.isArray(saved.blockActuals) ? saved.blockActuals : [];
         liveSpeedChanged = !!saved.liveSpeedChanged;
         liveInclineChanged = !!saved.liveInclineChanged;
         isPaused = !!saved.isPaused;
@@ -2154,6 +2157,7 @@
       const firstInc = getEffectiveIncline(workout.segments[0], 0);
       observedMinIncline = firstInc;
       observedMaxIncline = firstInc;
+      blockActuals = [];
 
       document.getElementById('view-main').classList.add('hidden');
       document.getElementById('view-active').classList.remove('hidden');
@@ -2181,6 +2185,15 @@
     function recordObservedIncline(val) {
       if (val < observedMinIncline) observedMinIncline = val;
       if (val > observedMaxIncline) observedMaxIncline = val;
+    }
+
+    function recordBlockActual(idx) {
+      if (!activeWorkout || !Array.isArray(activeWorkout.segments) || !activeWorkout.segments[idx]) return;
+      const seg = activeWorkout.segments[idx];
+      blockActuals[idx] = {
+        speed: getEffectiveSpeed(seg.speed, liveSpeedOffset),
+        incline: getEffectiveIncline(seg, liveInclineOffset),
+      };
     }
 
     function adjustLiveSpeed(delta) {
@@ -2237,6 +2250,7 @@
       const totalSpeedOffset = baseSpeedOffset + liveSpeedOffset;
       const effIncline = getEffectiveIncline(seg, liveInclineOffset);
       recordObservedIncline(effIncline);
+      recordBlockActual(currentSegmentIdx);
 
       const activeView = document.getElementById('view-active');
       activeView.className = `min-h-dvh-safe w-full flex flex-col justify-between max-w-lg mx-auto safe-active overflow-y-auto phase-transition ${theme.bg}`;
@@ -2476,6 +2490,7 @@
         currentReport.workoutTitle = 'Manuellt / Garmin-pass';
         currentReport.inclineSummary = '0,0 %';
         currentReport.workoutBlocksSummary = '';
+        currentReport.blockActuals = null;
       } else {
         const w = getAllWorkouts().find((item) => item.id === workoutId);
         if (w) {
@@ -2484,6 +2499,7 @@
           currentReport.workoutTitle = w.title;
           currentReport.inclineSummary = formatInclineSummary(range.min, range.max);
           currentReport.workoutBlocksSummary = formatWorkoutBlocksSummary(w);
+          currentReport.blockActuals = null;
         }
       }
       saveReportToStorage();
@@ -2516,6 +2532,7 @@
         liveInclineOffset,
         liveSpeedChanged,
         liveInclineChanged,
+        blockActuals: blockActuals.slice(),
       };
       saveReportToStorage();
 
@@ -2546,14 +2563,23 @@
       const incOff = currentReport.liveInclineOffset || 0;
       let cursor = 0;
 
-      return workout.segments.map((seg) => {
+      const actuals = Array.isArray(currentReport.blockActuals) ? currentReport.blockActuals : null;
+
+      return workout.segments.map((seg, idx) => {
         const startSec = cursor;
         const endSec = cursor + seg.duration;
         cursor = endSec;
 
-        const speed = Math.max(1.0, Math.min(20.0, seg.speed + speedOff));
-        const baseInc = (typeof seg.incline === 'number' ? seg.incline : 0) + baseInclineOffset;
-        const incline = Math.max(0, Math.min(15, baseInc + incOff));
+        const plannedSpeed = Math.max(1.0, Math.min(20.0, seg.speed + (currentReport.dayFormOffset || 0)));
+        const plannedInc = Math.max(0, Math.min(15, (typeof seg.incline === 'number' ? seg.incline : 0) + baseInclineOffset));
+        const logged = actuals && actuals[idx];
+        const speed = logged && typeof logged.speed === 'number'
+          ? logged.speed
+          : Math.max(1.0, Math.min(20.0, seg.speed + speedOff));
+        const incline = logged && typeof logged.incline === 'number'
+          ? logged.incline
+          : Math.max(0, Math.min(15, plannedInc + incOff));
+        const adjusted = !!logged && (Math.abs(speed - plannedSpeed) > 0.05 || Math.abs(incline - plannedInc) > 0.05);
 
         const blockHrs = [];
         for (let i = 0; i < points.length; i++) {
@@ -2573,6 +2599,7 @@
           duration: seg.duration,
           speed,
           incline,
+          adjusted,
           avgHr,
           maxHr,
         };
@@ -2594,9 +2621,10 @@
       const rows = blocks.map((b) => {
         const isWork = b.phase === 'work';
         const hrText = b.avgHr !== null ? `${b.avgHr} / ${b.maxHr}` : '–';
+        const adjBadge = b.adjusted ? ' <span class="text-[9px] text-sky-300 font-black">•</span>' : '';
         return `
           <tr class="${isWork ? 'bg-orange-500/10' : ''}">
-            <td class="py-1.5 px-2 font-bold ${isWork ? 'text-orange-300' : 'text-slate-200'}">${b.label}</td>
+            <td class="py-1.5 px-2 font-bold ${isWork ? 'text-orange-300' : 'text-slate-200'}">${b.label}${adjBadge}</td>
             <td class="py-1.5 px-1.5 text-right text-slate-400">${formatTime(b.startSec)}–${formatTime(b.endSec)}</td>
             <td class="py-1.5 px-1.5 text-right font-bold text-white">${fmtNum(b.speed, 1)}</td>
             <td class="py-1.5 px-1.5 text-right font-bold text-amber-300">${formatInclineNum(b.incline)} %</td>
@@ -2729,7 +2757,8 @@
         lines.push('', 'Block för block (fart, lutning & Garmin-puls):');
         blockBreakdown.forEach((b) => {
           const hrPart = b.avgHr !== null ? ` • Puls ${b.avgHr} / max ${b.maxHr} bpm` : '';
-          lines.push(`- ${b.label} (${formatTime(b.startSec)}–${formatTime(b.endSec)}): ${fmtNum(b.speed, 1)} km/h • Lutning ${formatInclineNum(b.incline)} %${hrPart}`);
+          const adjTag = b.adjusted ? ' [justerad]' : '';
+          lines.push(`- ${b.label} (${formatTime(b.startSec)}–${formatTime(b.endSec)}): ${fmtNum(b.speed, 1)} km/h • Lutning ${formatInclineNum(b.incline)} %${adjTag}${hrPart}`);
         });
       }
 
