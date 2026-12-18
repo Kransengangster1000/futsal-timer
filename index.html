@@ -892,6 +892,11 @@
       return `${sign}${val.toFixed(1).replace('.', ',')} ${unit}`;
     }
 
+    function getEffectiveSpeed(speed, offset = 0) {
+      const base = (typeof speed === 'number' ? speed : 0) + baseSpeedOffset;
+      return Math.max(1.0, Math.min(20.0, base + (offset || 0)));
+    }
+
     function getEffectiveIncline(seg, offset) {
       const base = (typeof seg.incline === 'number' ? seg.incline : 0) + baseInclineOffset;
       return Math.max(0, Math.min(15, Math.round((base + offset) * 2) / 2));
@@ -1647,16 +1652,43 @@
       }
     }
 
-    function saveSyncToken() {
+    async function saveSyncToken() {
       const input = document.getElementById('garmin-gh-token-input');
-      const token = (input ? input.value : '').trim();
+      const token = (input ? input.value : '').replace(/\s+/g, '');
       if (!token) {
         setGarminSyncStatus('Klistra in en GitHub-token först.', 'error');
         return;
       }
-      try { localStorage.setItem(GH_TOKEN_STORAGE_KEY, token); } catch {}
-      toggleSyncSettings(false);
-      setGarminSyncStatus('Token sparad lokalt! Tryck på "Synka från Garmin nu".', 'success');
+      if (!token.startsWith('github_pat_') && !token.startsWith('ghp_')) {
+        setGarminSyncStatus('Ogiltigt format — en GitHub-token börjar på github_pat_ eller ghp_.', 'error');
+        return;
+      }
+      setGarminSyncStatus('Verifierar token mot GitHub...', 'info');
+      try {
+        const res = await fetch(`https://api.github.com/repos/${GH_SYNC_REPO}/actions/workflows/${GH_SYNC_WORKFLOW}`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            Accept: 'application/vnd.github+json',
+            'X-GitHub-Api-Version': '2022-11-28',
+          },
+          cache: 'no-store',
+        });
+        if (res.status === 401) {
+          setGarminSyncStatus('GitHub nekade token (401) — kontrollera att den inte gått ut eller blivit kapad.', 'error');
+          return;
+        }
+        if (res.status === 403 || res.status === 404) {
+          setGarminSyncStatus('Token saknar behörighet (403/404) — sätt Actions: Read and write på futsal-timer.', 'error');
+          return;
+        }
+        try { localStorage.setItem(GH_TOKEN_STORAGE_KEY, token); } catch {}
+        toggleSyncSettings(false);
+        setGarminSyncStatus('✓ Token verifierad och sparad! Tryck på "Synka från Garmin nu".', 'success');
+      } catch {
+        try { localStorage.setItem(GH_TOKEN_STORAGE_KEY, token); } catch {}
+        toggleSyncSettings(false);
+        setGarminSyncStatus('Token sparad lokalt (kunde inte nå GitHub just nu).', 'info');
+      }
     }
 
     function clearSyncToken() {
@@ -1785,16 +1817,24 @@
       const statusEl = document.getElementById('garmin-updated-at');
       if (showFeedback) statusEl.textContent = 'Hämtar garmin_data.json...';
 
-      try {
-        const res = await fetch(`./garmin_data.json?t=${Date.now()}`, { cache: 'no-store' });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        if (!data || !Array.isArray(data.sessions)) throw new Error('Ogiltigt JSON-format');
-        applyGarminData(data, 'Server');
-      } catch (err) {
-        garminData = null;
-        renderGarminView(false);
+      const urls = [
+        `https://raw.githubusercontent.com/${GH_SYNC_REPO}/${GH_SYNC_BRANCH}/garmin_data.json?t=${Date.now()}`,
+        `./garmin_data.json?t=${Date.now()}`,
+      ];
+
+      for (const url of urls) {
+        try {
+          const res = await fetch(url, { cache: 'no-store' });
+          if (!res.ok) continue;
+          const data = await res.json();
+          if (!data || !Array.isArray(data.sessions)) continue;
+          applyGarminData(data, 'Server');
+          return;
+        } catch {}
       }
+
+      garminData = null;
+      renderGarminView(false);
     }
 
     function handleLocalGarminFile(event) {
@@ -2362,12 +2402,25 @@
       }
     }
 
+    let wasPausedBeforeModal = false;
+
     function openCancelModal() {
+      if (!activeWorkout) return;
+      wasPausedBeforeModal = isPaused;
+      if (!isPaused) {
+        isPaused = true;
+        updatePauseButtonUI();
+      }
       document.getElementById('modal-cancel').classList.remove('hidden');
     }
 
-    function closeCancelModal() {
+    function closeCancelModal(keepPaused = false) {
       document.getElementById('modal-cancel').classList.add('hidden');
+      if (!keepPaused && activeWorkout && !wasPausedBeforeModal && isPaused) {
+        isPaused = false;
+        lastTickTime = performance.now();
+        updatePauseButtonUI();
+      }
     }
 
     function stopWorkoutEngine() {
@@ -2382,7 +2435,7 @@
     }
 
     function confirmCancelWorkout() {
-      closeCancelModal();
+      closeCancelModal(true);
       stopWorkoutEngine();
       switchTab('pass');
     }
@@ -2438,10 +2491,16 @@
     }
 
     function finishWorkoutToReport(endedEarly) {
-      closeCancelModal();
+      closeCancelModal(true);
+      if (!activeWorkout) {
+        stopWorkoutEngine();
+        switchTab('rapport');
+        return;
+      }
+
       const dt = formatSwedishDateTime(new Date());
       const plannedSec = getWorkoutDurationSec(activeWorkout);
-      const completedSec = endedEarly ? Math.round(getWorkoutElapsedSec()) : plannedSec;
+      const completedSec = endedEarly ? Math.max(1, Math.round(getWorkoutElapsedSec())) : plannedSec;
 
       currentReport = {
         ...createEmptyReport(),
@@ -2460,9 +2519,10 @@
       };
       saveReportToStorage();
 
-      playFinishFanfare();
+      try { playFinishFanfare(); } catch {}
       stopWorkoutEngine();
       switchTab('rapport');
+      showReportToast(endedEarly ? `Pass avslutat vid ${currentReport.completedTime} och sparat!` : 'Pass slutfört och sparat!');
     }
 
     /* =========================================================================
