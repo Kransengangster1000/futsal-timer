@@ -401,6 +401,9 @@
 
       <div id="report-garmin-toast" class="hidden rounded-xl bg-emerald-500/15 border border-emerald-500/35 px-3 py-2 text-xs font-bold text-emerald-300"></div>
 
+      <!-- Sparade körda pass (lokal historik) -->
+      <div id="report-history-card" class="hidden bg-appcard border border-slate-700/80 rounded-2xl p-3.5 space-y-2"></div>
+
       <!-- Sammanfattning av valt pass -->
       <div id="report-auto-card" class="bg-appcard border border-slate-700/80 rounded-2xl p-3.5 text-xs text-slate-300 space-y-1.5"></div>
 
@@ -1112,11 +1115,17 @@
     });
 
     window.addEventListener('beforeunload', (e) => {
+      saveReportToStorage();
       if (activeWorkout) {
         saveActiveSessionToStorage();
         e.preventDefault();
         e.returnValue = '';
       }
+    });
+
+    window.addEventListener('pagehide', () => {
+      saveReportToStorage();
+      if (activeWorkout) saveActiveSessionToStorage();
     });
 
     async function lockPortraitOrientation() {
@@ -2455,10 +2464,95 @@
     }
 
     const LAST_REPORT_STORAGE_KEY = 'futsal_last_report_v1';
+    const REPORT_HISTORY_STORAGE_KEY = 'futsal_report_history_v1';
+
+    function loadReportHistory() {
+      try {
+        const raw = localStorage.getItem(REPORT_HISTORY_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveReportHistory(list) {
+      try {
+        localStorage.setItem(REPORT_HISTORY_STORAGE_KEY, JSON.stringify(list.slice(0, 30)));
+      } catch {}
+    }
+
+    function upsertReportHistory(report) {
+      if (!report || !report.reportId) return;
+      const list = loadReportHistory();
+      const idx = list.findIndex((item) => item && item.reportId === report.reportId);
+      const copy = { ...report, updatedAt: Date.now() };
+      if (idx >= 0) list[idx] = copy;
+      else list.unshift(copy);
+      saveReportHistory(list);
+    }
+
+    function openSavedReport(reportId) {
+      const list = loadReportHistory();
+      const found = list.find((item) => item && item.reportId === reportId);
+      if (!found) return;
+      currentReport = { ...createEmptyReport(), ...found };
+      saveReportToStorage();
+      syncReportInputsFromState();
+      renderReportView();
+      showReportToast(`Öppnade sparat pass: ${currentReport.workoutTitle} (${currentReport.dateStr})`);
+    }
+
+    function deleteSavedReport(reportId) {
+      const list = loadReportHistory().filter((item) => item && item.reportId !== reportId);
+      saveReportHistory(list);
+      renderReportHistoryCard();
+    }
+
+    function renderReportHistoryCard() {
+      const card = document.getElementById('report-history-card');
+      if (!card) return;
+      const list = loadReportHistory();
+      if (!list.length) {
+        card.classList.add('hidden');
+        card.innerHTML = '';
+        return;
+      }
+
+      const itemsHtml = list.slice(0, 8).map((item) => {
+        const isActive = currentReport && currentReport.reportId && item.reportId === currentReport.reportId;
+        const incStr = item.inclineSummary && item.inclineSummary !== '0,0 %' ? ` • ${item.inclineSummary}` : '';
+        return `
+          <div class="flex items-center justify-between gap-2 p-2 rounded-xl border ${
+            isActive ? 'bg-orange-500/15 border-orange-500/50' : 'bg-appbg border-slate-700/70'
+          }">
+            <button type="button" onclick="openSavedReport('${item.reportId}')" class="flex-1 text-left min-w-0">
+              <div class="text-xs font-extrabold ${isActive ? 'text-orange-300' : 'text-white'} truncate">${item.workoutTitle || 'Pass'}</div>
+              <div class="text-[10px] text-slate-400 tabular-nums truncate">${item.dateStr || ''} kl. ${item.timeStr || ''} • ${item.completedTime || '–'}${incStr}</div>
+            </button>
+            <button type="button" onclick="deleteSavedReport('${item.reportId}')" aria-label="Ta bort sparat pass" title="Ta bort" class="w-7 h-7 rounded-lg bg-appcard border border-slate-700 text-slate-400 hover:text-red-400 flex items-center justify-center shrink-0 active:scale-95 transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      card.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-300">Mina körda pass (${list.length} sparade)</h3>
+          <span class="text-[10px] font-bold text-emerald-300">Sparas automatiskt</span>
+        </div>
+        <div class="space-y-1.5">${itemsHtml}</div>
+      `;
+      card.classList.remove('hidden');
+    }
 
     function saveReportToStorage() {
       try {
         localStorage.setItem(LAST_REPORT_STORAGE_KEY, JSON.stringify(currentReport));
+        if (currentReport && currentReport.reportId) {
+          upsertReportHistory(currentReport);
+        }
       } catch {}
     }
 
@@ -2520,6 +2614,7 @@
 
       currentReport = {
         ...createEmptyReport(),
+        reportId: 'rep_' + Date.now(),
         dateStr: dt.dateStr,
         timeStr: dt.timeStr,
         workoutId: activeWorkout.id || '',
@@ -2692,6 +2787,7 @@
         ${liveParts.length ? `<div class="flex justify-between gap-2"><span class="text-slate-400">Live-justering:</span><strong class="text-slate-200">${liveParts.join(' • ')}</strong></div>` : ''}
       `;
 
+      renderReportHistoryCard();
       renderReportBlocksCard(matchedWorkout);
 
       document.getElementById('pills-body').innerHTML = BODY_FEEL_OPTIONS.map((opt) => {
@@ -2706,6 +2802,7 @@
 
     function selectBodyFeel(val) {
       currentReport.bodyFeel = currentReport.bodyFeel === val ? '' : val;
+      saveReportToStorage();
       renderReportView();
     }
 
@@ -2717,6 +2814,7 @@
       currentReport.hrDrop = document.getElementById('rep-drop').value.trim();
       currentReport.endHr2Min = document.getElementById('rep-endhr').value.trim();
       currentReport.notes = document.getElementById('rep-notes').value.trim();
+      saveReportToStorage();
 
       const lines = [
         `📋 LÖPBANDSPASS – RAPPORT TILL GEMINI`,
