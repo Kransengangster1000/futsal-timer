@@ -2509,13 +2509,33 @@
       renderReportHistoryCard();
     }
 
+    function saveCurrentAsHistoryEntry() {
+      if (!currentReport.reportId) {
+        currentReport.reportId = 'rep_' + Date.now();
+      }
+      saveReportToStorage();
+      renderReportHistoryCard();
+      showReportToast('Pass sparat i din permanenta historik!');
+    }
+
     function renderReportHistoryCard() {
       const card = document.getElementById('report-history-card');
       if (!card) return;
       const list = loadReportHistory();
+      card.classList.remove('hidden');
+
       if (!list.length) {
-        card.classList.add('hidden');
-        card.innerHTML = '';
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-300">Mina körda pass (0 sparade)</h3>
+            <button type="button" onclick="saveCurrentAsHistoryEntry()" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/35 text-[10px] font-extrabold text-emerald-300 active:scale-95 transition">
+              Spara detta pass
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-400 leading-relaxed">
+            Nästa pass du avslutar med timern sparas automatiskt här (upp till 30 pass), eller tryck <strong class="text-slate-200">Spara detta pass</strong> för att spara rapporten nedan.
+          </p>
+        `;
         return;
       }
 
@@ -2544,7 +2564,6 @@
         </div>
         <div class="space-y-1.5">${itemsHtml}</div>
       `;
-      card.classList.remove('hidden');
     }
 
     function saveReportToStorage() {

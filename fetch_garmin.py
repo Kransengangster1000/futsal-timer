@@ -292,11 +292,16 @@ def hamta_lopbandspass(
 ) -> list[dict[str, Any]]:
     cache = cache or {}
     aktiviteter = api.get_activities(0, max_antal)
+    print("Senaste 5 aktiviteter i Garmin Connect:")
+    for a in aktiviteter[:5]:
+        tkey = (a.get("activityType") or {}).get("typeKey", "?")
+        print(f"  - {a.get('startTimeLocal', '?')} | {tkey} | {a.get('activityName', '?')}")
+
     sessions: list[dict[str, Any]] = []
 
     for akt in aktiviteter:
         typ_key = (akt.get("activityType") or {}).get("typeKey", "")
-        if typ_key != "treadmill_running":
+        if typ_key not in ("treadmill_running", "indoor_running"):
             continue
 
         activity_id = akt.get("activityId")
